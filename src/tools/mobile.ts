@@ -25,11 +25,8 @@ export function registerMobileTools(server: McpServer, repo: DataRepository): vo
       return text(
         [
           `# Regras de acessibilidade mobile (${platform})`,
-          '',
-          ...rules.map((r) => mobileRuleBlock(r, platform)),
-          '',
-          '## Fontes',
-          ...repo.mobileSources.map((s) => `- [${s.title}](${s.url})`),
+          rules.map((r) => mobileRuleBlock(r, platform)).join('\n\n'),
+          `## Fontes\n${repo.mobileSources.map((s) => `- [${s.title}](${s.url})`).join('\n')}`,
         ].join('\n\n'),
       );
     },

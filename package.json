@@ -1,7 +1,75 @@
 {
   "name": "mcp-a11y-guide",
   "version": "0.1.0",
+  "description": "MCP server de acessibilidade: WCAG 2.2, regras mobile e guias por tecnologia (React, Angular, Vue, React Native, Flutter, Compose, SwiftUI) para agentes de código construírem interfaces acessíveis.",
   "type": "module",
+  "bin": {
+    "mcp-a11y-guide": "dist/index.js"
+  },
+  "main": "dist/server.js",
+  "types": "dist/server.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/server.d.ts",
+      "default": "./dist/server.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "data",
+    "!data/technologies/_template",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "scripts": {
+    "dev": "node --watch src/index.ts",
+    "start": "node dist/index.js",
+    "build": "node scripts/clean.ts && tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test \"tests/**/*.test.ts\"",
+    "validate:data": "node scripts/validate-data.ts",
+    "new:technology": "node scripts/new-technology.ts",
+    "inspect": "npx @modelcontextprotocol/inspector node src/index.ts",
+    "check": "npm run typecheck && npm run validate:data && npm test",
+    "prepublishOnly": "npm run check && npm run build"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "accessibility",
+    "a11y",
+    "acessibilidade",
+    "wcag",
+    "wcag22",
+    "aria",
+    "mobile-accessibility",
+    "react",
+    "react-native",
+    "flutter",
+    "swiftui",
+    "jetpack-compose",
+    "claude",
+    "ai-agent"
+  ],
+  "author": "",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/<seu-usuario>/mcp-accessibility.git"
+  },
+  "bugs": {
+    "url": "https://github.com/<seu-usuario>/mcp-accessibility/issues"
+  },
+  "homepage": "https://github.com/<seu-usuario>/mcp-accessibility#readme",
+  "engines": {
+    "node": ">=20"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",
     "node-html-parser": "^9.0.7",
