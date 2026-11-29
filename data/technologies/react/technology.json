@@ -1,0 +1,130 @@
+{
+  "id": "react",
+  "name": "React (Web)",
+  "platform": "web",
+  "language": "tsx",
+  "aliases": ["reactjs", "jsx", "tsx", "nextjs", "next", "remix", "vite"],
+  "extends": ["html"],
+  "description": "Dicas para React no navegador (inclui Next.js, Remix e Vite). Para React Native, veja a tecnologia 'react-native'.",
+  "references": [
+    { "title": "React - Accessibility (docs legadas, ainda válidas)", "url": "https://legacy.reactjs.org/docs/accessibility.html" },
+    { "title": "React Aria (Adobe) - componentes e hooks acessíveis", "url": "https://react-spectrum.adobe.com/react-aria/" },
+    { "title": "Testing Library - queries por papel", "url": "https://testing-library.com/docs/queries/byrole" }
+  ],
+  "tools": [
+    { "name": "eslint-plugin-jsx-a11y", "purpose": "Lint estático de JSX", "url": "https://github.com/jsx-eslint/eslint-plugin-jsx-a11y" },
+    { "name": "@axe-core/react / vitest-axe / jest-axe", "purpose": "axe em testes de componente", "url": "https://github.com/dequelabs/axe-core-npm" },
+    { "name": "@testing-library/react", "purpose": "Testes que consultam por papel e nome acessível", "url": "https://testing-library.com/docs/react-testing-library/intro/" },
+    { "name": "Radix UI / React Aria Components / Headless UI", "purpose": "Primitivos acessíveis prontos", "url": "https://www.radix-ui.com/" }
+  ],
+  "tips": [
+    {
+      "id": "react-native-elements",
+      "title": "Não troque <button> por <div onClick>",
+      "category": "semantics",
+      "severity": "critical",
+      "wcag": ["2.1.1", "4.1.2"],
+      "summary": "Componentes customizados devem renderizar o elemento nativo por baixo e repassar props (...rest) para que aria-* e eventos funcionem.",
+      "bad": ["const Button = ({ children, onClick }) => <div className=\"btn\" onClick={onClick}>{children}</div>;"],
+      "good": [
+        "type ButtonProps = React.ComponentPropsWithoutRef<'button'>;",
+        "export const Button = ({ type = 'button', ...rest }: ButtonProps) => <button type={type} {...rest} />;"
+      ]
+    },
+    {
+      "id": "react-useid-labels",
+      "title": "Associe label e campo com useId",
+      "category": "forms",
+      "severity": "critical",
+      "wcag": ["1.3.1", "3.3.2", "4.1.2"],
+      "summary": "Use useId() para gerar ids estáveis (SSR-safe) para htmlFor, aria-describedby e aria-labelledby. Nunca use ids fixos em componentes reutilizáveis.",
+      "good": [
+        "function TextField({ label, error, ...props }) {",
+        "  const id = useId();",
+        "  const errorId = `${id}-error`;",
+        "  return (<>",
+        "    <label htmlFor={id}>{label}</label>",
+        "    <input id={id} aria-invalid={!!error} aria-describedby={error ? errorId : undefined} {...props} />",
+        "    {error && <p id={errorId}>{error}</p>}",
+        "  </>);",
+        "}"
+      ]
+    },
+    {
+      "id": "react-route-focus-title",
+      "title": "SPA: atualize título e foco na troca de rota",
+      "category": "navigation",
+      "severity": "high",
+      "wcag": ["2.4.2", "2.4.3", "4.1.3"],
+      "summary": "Navegação client-side não recarrega a página, então o leitor de tela não percebe. Atualize document.title e mova o foco para o <h1> ou <main> da nova rota. No Next.js App Router use metadata e a anunciação de rota que ele já faz.",
+      "good": [
+        "useEffect(() => {",
+        "  document.title = `${pageTitle} – Minha App`;",
+        "  headingRef.current?.focus();",
+        "}, [pathname]);",
+        "// <h1 ref={headingRef} tabIndex={-1}>{pageTitle}</h1>"
+      ]
+    },
+    {
+      "id": "react-focus-management-modal",
+      "title": "Modais: foco preso e retorno ao gatilho",
+      "category": "focus",
+      "severity": "high",
+      "wcag": ["2.4.3", "2.1.2"],
+      "summary": "Prefira <dialog> com showModal() ou uma lib testada (Radix Dialog, React Aria useDialog). Se fizer manualmente, guarde o elemento que abriu, foque o modal, prenda o Tab, feche com Esc e devolva o foco.",
+      "good": [
+        "const ref = useRef<HTMLDialogElement>(null);",
+        "useEffect(() => { open ? ref.current?.showModal() : ref.current?.close(); }, [open]);",
+        "return <dialog ref={ref} aria-labelledby={titleId} onClose={onClose}>...</dialog>;"
+      ]
+    },
+    {
+      "id": "react-live-region-mounted",
+      "title": "Live region montada antes da mensagem",
+      "category": "dynamic-content",
+      "severity": "medium",
+      "wcag": ["4.1.3"],
+      "summary": "Renderizar <div role=\"status\">mensagem</div> só quando a mensagem existe costuma não ser anunciado. Mantenha o contêiner sempre montado e troque só o conteúdo.",
+      "bad": ["{saved && <div role=\"status\">Salvo!</div>}"],
+      "good": ["<div role=\"status\" aria-live=\"polite\">{saved ? 'Salvo!' : ''}</div>"]
+    },
+    {
+      "id": "react-fragments-lists",
+      "title": "Preserve semântica de listas e tabelas com Fragment",
+      "category": "semantics",
+      "severity": "medium",
+      "wcag": ["1.3.1"],
+      "summary": "Componentes que envolvem <li> ou <td> em <div> quebram a estrutura. Retorne Fragment quando o pai espera filhos específicos.",
+      "bad": ["const Row = () => <div><td>A</td><td>B</td></div>;"],
+      "good": ["const Row = () => <><td>A</td><td>B</td></>;"]
+    },
+    {
+      "id": "react-icon-buttons",
+      "title": "Botões só com ícone precisam de nome",
+      "category": "aria",
+      "severity": "critical",
+      "wcag": ["1.1.1", "4.1.2", "2.5.3"],
+      "summary": "Passe aria-label no botão e esconda o SVG do ícone. Torne o label obrigatório na tipagem do componente IconButton.",
+      "good": [
+        "type IconButtonProps = { label: string; icon: React.ReactNode } & React.ComponentPropsWithoutRef<'button'>;",
+        "export const IconButton = ({ label, icon, ...rest }: IconButtonProps) => (",
+        "  <button type=\"button\" aria-label={label} {...rest}><span aria-hidden=\"true\">{icon}</span></button>",
+        ");"
+      ]
+    },
+    {
+      "id": "react-test-by-role",
+      "title": "Teste pelo papel e nome acessível",
+      "category": "testing",
+      "severity": "medium",
+      "wcag": ["4.1.2"],
+      "summary": "getByRole('button', { name: 'Salvar' }) falha se o componente não for acessível, o que transforma seus testes em testes de acessibilidade. Some axe ao teste para pegar o resto.",
+      "good": [
+        "import { axe } from 'vitest-axe';",
+        "const { container } = render(<Form />);",
+        "await user.click(screen.getByRole('button', { name: 'Enviar' }));",
+        "expect(await axe(container)).toHaveNoViolations();"
+      ]
+    }
+  ]
+}

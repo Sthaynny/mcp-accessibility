@@ -1,0 +1,93 @@
+{
+  "id": "angular",
+  "name": "Angular",
+  "platform": "web",
+  "language": "typescript",
+  "aliases": ["angularjs", "ng"],
+  "extends": ["html"],
+  "description": "Dicas para Angular (17+). O Angular CDK tem utilitários de acessibilidade prontos em @angular/cdk/a11y.",
+  "references": [
+    { "title": "Angular - Accessibility", "url": "https://angular.dev/best-practices/a11y" },
+    { "title": "Angular CDK - a11y", "url": "https://material.angular.io/cdk/a11y/overview" },
+    { "title": "Angular Aria (primitivos headless)", "url": "https://angular.dev/guide/aria/overview" }
+  ],
+  "tools": [
+    { "name": "@angular-eslint (template accessibility rules)", "purpose": "Lint de acessibilidade em templates", "url": "https://github.com/angular-eslint/angular-eslint" },
+    { "name": "@angular/cdk/a11y", "purpose": "FocusTrap, LiveAnnouncer, FocusMonitor, ListKeyManager", "url": "https://material.angular.io/cdk/a11y/overview" }
+  ],
+  "tips": [
+    {
+      "id": "angular-host-element-semantics",
+      "title": "Componentes de ação: use seletor de atributo no elemento nativo",
+      "category": "semantics",
+      "severity": "critical",
+      "wcag": ["4.1.2", "2.1.1"],
+      "summary": "Um componente <app-button> vira um elemento sem papel nem foco. Use seletor de atributo (button[appButton]) para estender o <button> nativo, como o Angular Material faz.",
+      "bad": ["@Component({ selector: 'app-button', template: '<div (click)=\"go()\"><ng-content/></div>' })"],
+      "good": [
+        "@Component({ selector: 'button[appButton]', template: '<ng-content />', host: { class: 'app-button' } })",
+        "export class AppButton {}",
+        "// <button appButton type=\"button\" (click)=\"salvar()\">Salvar</button>"
+      ]
+    },
+    {
+      "id": "angular-aria-binding",
+      "title": "Faça binding de ARIA com [attr.aria-*] ou binding direto",
+      "category": "aria",
+      "severity": "high",
+      "wcag": ["4.1.2"],
+      "summary": "Estados dinâmicos (expandido, selecionado, inválido) precisam refletir o estado do componente. Desde o Angular 15 dá para usar [aria-expanded] diretamente.",
+      "good": [
+        "<button type=\"button\" [aria-expanded]=\"open()\" aria-controls=\"menu-1\" (click)=\"toggle()\">Menu</button>",
+        "<ul id=\"menu-1\" [hidden]=\"!open()\">...</ul>"
+      ]
+    },
+    {
+      "id": "angular-live-announcer",
+      "title": "Use LiveAnnouncer para mensagens de status",
+      "category": "dynamic-content",
+      "severity": "medium",
+      "wcag": ["4.1.3"],
+      "summary": "O LiveAnnouncer do CDK gerencia uma live region global, evitando o problema de região montada tarde.",
+      "good": [
+        "private announcer = inject(LiveAnnouncer);",
+        "save() { /* ... */ this.announcer.announce('Alterações salvas', 'polite'); }"
+      ]
+    },
+    {
+      "id": "angular-focus-trap",
+      "title": "Modais com cdkTrapFocus ou MatDialog",
+      "category": "focus",
+      "severity": "high",
+      "wcag": ["2.4.3", "2.1.2"],
+      "summary": "MatDialog/CDK Dialog já prendem foco e devolvem ao gatilho. Em overlays próprios, use cdkTrapFocus com cdkTrapFocusAutoCapture.",
+      "good": ["<div role=\"dialog\" aria-modal=\"true\" aria-labelledby=\"t\" cdkTrapFocus [cdkTrapFocusAutoCapture]=\"true\">...</div>"]
+    },
+    {
+      "id": "angular-route-title-focus",
+      "title": "Título por rota e foco após navegação",
+      "category": "navigation",
+      "severity": "high",
+      "wcag": ["2.4.2", "2.4.3"],
+      "summary": "Use a propriedade title nas rotas (ou um TitleStrategy próprio). Após NavigationEnd, mova o foco para o <h1> da página.",
+      "good": [
+        "export const routes: Routes = [{ path: 'carrinho', title: 'Carrinho – Loja X', component: CartPage }];",
+        "router.events.pipe(filter(e => e instanceof NavigationEnd)).subscribe(() => document.querySelector<HTMLElement>('main h1')?.focus());"
+      ]
+    },
+    {
+      "id": "angular-forms-errors",
+      "title": "Erros de Reactive Forms associados ao campo",
+      "category": "forms",
+      "severity": "high",
+      "wcag": ["3.3.1", "3.3.2", "1.3.1"],
+      "summary": "Ligue aria-invalid ao estado do controle e aria-describedby à mensagem. Com mat-form-field, mat-error já é associado automaticamente.",
+      "good": [
+        "<label for=\"email\">E-mail</label>",
+        "<input id=\"email\" formControlName=\"email\" autocomplete=\"email\"",
+        "  [attr.aria-invalid]=\"email.invalid && email.touched\" aria-describedby=\"email-erro\">",
+        "@if (email.invalid && email.touched) { <p id=\"email-erro\">Informe um e-mail válido.</p> }"
+      ]
+    }
+  ]
+}

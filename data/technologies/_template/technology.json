@@ -1,0 +1,27 @@
+{
+  "id": "minha-tecnologia",
+  "name": "Nome legível da tecnologia",
+  "platform": "web",
+  "language": "typescript",
+  "aliases": ["apelido-1", "apelido-2"],
+  "extends": ["html"],
+  "description": "Uma ou duas frases sobre o escopo destas dicas. Pastas que começam com '_' são ignoradas pelo servidor; copie esta pasta com 'npm run new:technology -- <id>'.",
+  "references": [
+    { "title": "Documentação oficial de acessibilidade", "url": "https://exemplo.com/a11y" }
+  ],
+  "tools": [
+    { "name": "Linter ou ferramenta de teste", "purpose": "Para que serve", "url": "https://exemplo.com" }
+  ],
+  "tips": [
+    {
+      "id": "minha-tecnologia-exemplo",
+      "title": "Título curto e imperativo da dica",
+      "category": "semantics",
+      "severity": "high",
+      "wcag": ["4.1.2"],
+      "summary": "O que fazer e por quê, em até 3 frases.",
+      "bad": ["// código que viola a regra"],
+      "good": ["// código corrigido"]
+    }
+  ]
+}

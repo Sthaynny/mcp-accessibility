@@ -1,0 +1,135 @@
+{
+  "id": "ios-swiftui",
+  "name": "iOS (SwiftUI)",
+  "platform": "mobile",
+  "language": "swift",
+  "aliases": ["ios", "swiftui", "swift", "uikit", "apple"],
+  "description": "Dicas para iOS/iPadOS com SwiftUI. Para UIKit, os mesmos conceitos usam accessibilityLabel, accessibilityTraits e UIAccessibility.post.",
+  "references": [
+    { "title": "Apple - Accessibility for SwiftUI", "url": "https://developer.apple.com/documentation/swiftui/view-accessibility" },
+    { "title": "Apple HIG - Accessibility", "url": "https://developer.apple.com/design/human-interface-guidelines/accessibility" },
+    { "title": "WWDC - Catch up on accessibility in SwiftUI", "url": "https://developer.apple.com/videos/accessibility" }
+  ],
+  "tools": [
+    { "name": "Accessibility Inspector (Xcode)", "purpose": "Inspeção e auditoria no simulador e no aparelho", "url": "https://developer.apple.com/documentation/accessibility/accessibility-inspector" },
+    { "name": "XCUIApplication.performAccessibilityAudit()", "purpose": "Auditoria automática em testes de UI (Xcode 15+)", "url": "https://developer.apple.com/documentation/xctest/xcuiapplication/performaccessibilityaudit(for:_:)" }
+  ],
+  "tips": [
+    {
+      "id": "swiftui-labels",
+      "title": "Botões de ícone com Label ou accessibilityLabel",
+      "category": "screen-reader",
+      "severity": "critical",
+      "wcag": ["1.1.1", "4.1.2", "2.5.3"],
+      "summary": "Use Label(\"Excluir\", systemImage: \"trash\") com .labelStyle(.iconOnly): o texto vira o nome acessível e funciona com Voice Control.",
+      "bad": ["Button(action: excluir) { Image(systemName: \"trash\") }"],
+      "good": [
+        "Button(action: excluir) {",
+        "  Label(\"Excluir\", systemImage: \"trash\")",
+        "}",
+        ".labelStyle(.iconOnly)"
+      ]
+    },
+    {
+      "id": "swiftui-decorative-images",
+      "title": "Imagens decorativas fora da árvore",
+      "category": "images",
+      "severity": "medium",
+      "wcag": ["1.1.1"],
+      "summary": "Image(decorative:) ou .accessibilityHidden(true) para imagens sem informação.",
+      "good": ["Image(decorative: \"fundo-onda\")", "Image(\"grafico\").accessibilityLabel(\"Vendas cresceram 30% no trimestre\")"]
+    },
+    {
+      "id": "swiftui-combine-children",
+      "title": "Agrupe com accessibilityElement(children:)",
+      "category": "focus",
+      "severity": "high",
+      "wcag": ["1.3.2", "2.4.3"],
+      "summary": ".combine junta os textos dos filhos; .ignore permite um rótulo próprio. Reduz o número de paradas do VoiceOver.",
+      "good": [
+        "HStack { Text(produto.nome); Spacer(); Text(produto.preco) }",
+        "  .accessibilityElement(children: .combine)"
+      ]
+    },
+    {
+      "id": "swiftui-traits",
+      "title": "Traits para papel e estado",
+      "category": "screen-reader",
+      "severity": "critical",
+      "wcag": ["4.1.2", "1.3.1"],
+      "summary": "Views tocáveis que não são Button precisam de .isButton; títulos de .isHeader; seleção de .isSelected. Prefira Button e Toggle nativos.",
+      "good": [
+        "Text(\"Pedidos\").font(.title2).accessibilityAddTraits(.isHeader)",
+        "card.onTapGesture { abrir() }.accessibilityAddTraits(.isButton).accessibilityLabel(\"Abrir pedido 123\")"
+      ]
+    },
+    {
+      "id": "swiftui-dynamic-type",
+      "title": "Dynamic Type com estilos de texto",
+      "category": "text-scaling",
+      "severity": "high",
+      "wcag": ["1.4.4", "1.4.10"],
+      "summary": "Use .font(.body) e afins, @ScaledMetric para espaçamentos e ícones, e troque HStack por VStack em tamanhos de acessibilidade.",
+      "good": [
+        "@Environment(\\.dynamicTypeSize) var size",
+        "@ScaledMetric var iconSize: CGFloat = 24",
+        "var body: some View {",
+        "  let layout = size.isAccessibilitySize ? AnyLayout(VStackLayout()) : AnyLayout(HStackLayout())",
+        "  layout { Image(systemName: \"star\").frame(width: iconSize); Text(\"Favoritos\").font(.body) }",
+        "}"
+      ]
+    },
+    {
+      "id": "swiftui-custom-actions",
+      "title": "Ações de swipe e ajustáveis",
+      "category": "gestures",
+      "severity": "high",
+      "wcag": ["2.5.1", "2.5.7"],
+      "summary": ".swipeActions em List já aparecem no rotor de ações. Gestos próprios precisam de .accessibilityAction(named:). Sliders customizados usam .accessibilityAdjustableAction.",
+      "good": [
+        "row.accessibilityAction(named: \"Excluir\") { excluir() }",
+        "rating.accessibilityValue(\"\\(nota) de 5\")",
+        "  .accessibilityAdjustableAction { dir in dir == .increment ? (nota += 1) : (nota -= 1) }"
+      ]
+    },
+    {
+      "id": "swiftui-announcements",
+      "title": "Anúncios e mudança de foco",
+      "category": "dynamic-content",
+      "severity": "medium",
+      "wcag": ["4.1.3", "2.4.3"],
+      "summary": "Use AccessibilityNotification.Announcement para status e @AccessibilityFocusState para mover o foco do VoiceOver.",
+      "good": [
+        "AccessibilityNotification.Announcement(\"Item salvo\").post()",
+        "@AccessibilityFocusState var erroFocado: Bool",
+        "Text(erro).accessibilityFocused($erroFocado)"
+      ]
+    },
+    {
+      "id": "swiftui-reduce-motion",
+      "title": "Respeite Reduzir movimento e Aumentar contraste",
+      "category": "motion",
+      "severity": "medium",
+      "wcag": ["2.3.3", "1.4.3"],
+      "summary": "Leia accessibilityReduceMotion e colorSchemeContrast do Environment.",
+      "good": [
+        "@Environment(\\.accessibilityReduceMotion) var reduceMotion",
+        "withAnimation(reduceMotion ? nil : .spring()) { expandido.toggle() }"
+      ]
+    },
+    {
+      "id": "swiftui-audit-tests",
+      "title": "Auditoria automática em XCUITest",
+      "category": "testing",
+      "severity": "medium",
+      "wcag": ["4.1.2", "1.4.3", "2.5.8"],
+      "summary": "performAccessibilityAudit() verifica contraste, rótulos, tamanho de alvo, Dynamic Type e mais.",
+      "good": [
+        "func testAcessibilidade() throws {",
+        "  let app = XCUIApplication(); app.launch()",
+        "  try app.performAccessibilityAudit()",
+        "}"
+      ]
+    }
+  ]
+}

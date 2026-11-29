@@ -1,0 +1,127 @@
+{
+  "id": "android-compose",
+  "name": "Android (Jetpack Compose)",
+  "platform": "mobile",
+  "language": "kotlin",
+  "aliases": ["android", "compose", "jetpack-compose", "kotlin"],
+  "description": "Dicas para Android nativo com Jetpack Compose. Para Views XML, as mesmas regras valem com contentDescription, importantForAccessibility e AccessibilityDelegateCompat.",
+  "references": [
+    { "title": "Compose - Accessibility", "url": "https://developer.android.com/develop/ui/compose/accessibility" },
+    { "title": "Semantics in Compose", "url": "https://developer.android.com/develop/ui/compose/accessibility/semantics" },
+    { "title": "Android accessibility testing", "url": "https://developer.android.com/guide/topics/ui/accessibility/testing" }
+  ],
+  "tools": [
+    { "name": "Accessibility Scanner", "purpose": "App que sugere melhorias na tela atual", "url": "https://play.google.com/store/apps/details?id=com.google.android.apps.accessibility.auditor" },
+    { "name": "Compose UI Test + enableAccessibilityChecks()", "purpose": "ATF (Accessibility Test Framework) em testes de UI", "url": "https://developer.android.com/develop/ui/compose/accessibility/testing" },
+    { "name": "Android Lint", "purpose": "Avisa sobre contentDescription ausente e afins", "url": "https://developer.android.com/studio/write/lint" }
+  ],
+  "tips": [
+    {
+      "id": "compose-content-description",
+      "title": "contentDescription em ícones e imagens",
+      "category": "screen-reader",
+      "severity": "critical",
+      "wcag": ["1.1.1", "4.1.2"],
+      "summary": "Icon/Image exigem o parâmetro contentDescription: texto para informativos, null para decorativos ou quando o texto ao lado já descreve.",
+      "good": [
+        "IconButton(onClick = onDelete) {",
+        "  Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.excluir))",
+        "}",
+        "Image(painterResource(R.drawable.divisor), contentDescription = null)"
+      ]
+    },
+    {
+      "id": "compose-merge-descendants",
+      "title": "Agrupe com mergeDescendants e clickable no contêiner",
+      "category": "focus",
+      "severity": "high",
+      "wcag": ["1.3.2", "2.4.3"],
+      "summary": "Modifier.clickable já mescla os filhos. Para contêineres não clicáveis, use semantics(mergeDescendants = true).",
+      "good": [
+        "Row(Modifier.clickable(onClickLabel = \"Abrir detalhes\") { abrir() }.padding(16.dp)) {",
+        "  Text(produto.nome); Text(produto.preco)",
+        "}"
+      ]
+    },
+    {
+      "id": "compose-role-state",
+      "title": "Role e estado em controles customizados",
+      "category": "screen-reader",
+      "severity": "critical",
+      "wcag": ["4.1.2"],
+      "summary": "Use Modifier.toggleable/selectable com role, que expõe papel e estado automaticamente. stateDescription para estados personalizados.",
+      "good": [
+        "Row(",
+        "  Modifier.toggleable(value = ativo, role = Role.Switch, onValueChange = onChange)",
+        "    .semantics { stateDescription = if (ativo) \"Ligado\" else \"Desligado\" }",
+        ") { Text(\"Notificações\"); Switch(checked = ativo, onCheckedChange = null) }"
+      ]
+    },
+    {
+      "id": "compose-touch-target",
+      "title": "Mantenha 48dp de área tocável",
+      "category": "touch",
+      "severity": "high",
+      "wcag": ["2.5.8"],
+      "summary": "Componentes Material 3 aplicam minimumInteractiveComponentSize(). Em clickables próprios, aplique manualmente ou use sizeIn(minWidth = 48.dp, minHeight = 48.dp).",
+      "good": ["Box(Modifier.minimumInteractiveComponentSize().clickable(onClickLabel = \"Fechar\") { fechar() })"]
+    },
+    {
+      "id": "compose-headings",
+      "title": "Marque títulos com semantics { heading() }",
+      "category": "navigation",
+      "severity": "medium",
+      "wcag": ["1.3.1"],
+      "summary": "TalkBack permite navegar por títulos.",
+      "good": ["Text(\"Pedidos\", style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })"]
+    },
+    {
+      "id": "compose-custom-actions",
+      "title": "Ações de swipe como customActions",
+      "category": "gestures",
+      "severity": "high",
+      "wcag": ["2.5.1", "2.5.7"],
+      "summary": "SwipeToDismissBox e arrastar não são acessíveis ao TalkBack por padrão. Exponha as ações no menu de ações do TalkBack.",
+      "good": [
+        "Modifier.semantics {",
+        "  customActions = listOf(",
+        "    CustomAccessibilityAction(\"Excluir\") { excluir(); true },",
+        "    CustomAccessibilityAction(\"Arquivar\") { arquivar(); true }",
+        "  )",
+        "}"
+      ]
+    },
+    {
+      "id": "compose-live-region",
+      "title": "Live region para mensagens dinâmicas",
+      "category": "dynamic-content",
+      "severity": "medium",
+      "wcag": ["4.1.3"],
+      "summary": "Use liveRegion = Polite em textos que mudam (contadores, status). Snackbar do Material já é anunciado.",
+      "good": ["Text(status, Modifier.semantics { liveRegion = LiveRegionMode.Polite })"]
+    },
+    {
+      "id": "compose-text-sp",
+      "title": "Use sp e layouts que crescem",
+      "category": "text-scaling",
+      "severity": "high",
+      "wcag": ["1.4.4"],
+      "summary": "Fontes em sp acompanham a configuração do sistema. Evite height fixo em contêineres de texto; prefira heightIn(min = ...). Teste com fonte em 200%.",
+      "bad": ["Box(Modifier.height(40.dp)) { Text(\"Título longo\", fontSize = 16.sp) }"],
+      "good": ["Box(Modifier.heightIn(min = 40.dp)) { Text(\"Título longo\", style = MaterialTheme.typography.bodyLarge) }"]
+    },
+    {
+      "id": "compose-a11y-tests",
+      "title": "Habilite checagens de acessibilidade nos testes",
+      "category": "testing",
+      "severity": "medium",
+      "wcag": ["4.1.2", "2.5.8", "1.4.3"],
+      "summary": "Compose UI Test (1.8+) permite enableAccessibilityChecks(), que roda o ATF a cada interação.",
+      "good": [
+        "@get:Rule val rule = createAndroidComposeRule<MainActivity>()",
+        "@Before fun setup() { rule.enableAccessibilityChecks() }",
+        "@Test fun salvar() { rule.onNodeWithText(\"Salvar\").performClick() }"
+      ]
+    }
+  ]
+}

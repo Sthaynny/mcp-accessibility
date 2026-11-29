@@ -1,0 +1,190 @@
+{
+  "id": "html",
+  "name": "HTML / CSS (Web)",
+  "platform": "web",
+  "language": "html",
+  "aliases": ["web", "css", "javascript", "vanilla", "dom"],
+  "description": "Base para qualquer tecnologia web. Frameworks (React, Angular, Vue, Next.js etc.) herdam estas regras, porque no fim tudo vira HTML no navegador.",
+  "references": [
+    { "title": "MDN - Accessibility", "url": "https://developer.mozilla.org/en-US/docs/Web/Accessibility" },
+    { "title": "WAI-ARIA Authoring Practices Guide (APG)", "url": "https://www.w3.org/WAI/ARIA/apg/" },
+    { "title": "HTML-ARIA (regras de uso de ARIA em HTML)", "url": "https://www.w3.org/TR/html-aria/" }
+  ],
+  "tools": [
+    { "name": "axe-core", "purpose": "Motor de testes automáticos usado por várias ferramentas", "url": "https://github.com/dequelabs/axe-core" },
+    { "name": "Lighthouse", "purpose": "Auditoria no Chrome DevTools", "url": "https://developer.chrome.com/docs/lighthouse" },
+    { "name": "WAVE", "purpose": "Extensão de avaliação visual", "url": "https://wave.webaim.org/" },
+    { "name": "NVDA", "purpose": "Leitor de tela gratuito para Windows", "url": "https://www.nvaccess.org/" }
+  ],
+  "tips": [
+    {
+      "id": "html-semantic-elements",
+      "title": "Use elementos nativos antes de ARIA",
+      "category": "semantics",
+      "severity": "critical",
+      "wcag": ["1.3.1", "4.1.2", "2.1.1"],
+      "summary": "<button>, <a href>, <input>, <select>, <nav>, <main>, <h1>–<h6> já trazem papel, foco e teclado. A primeira regra de ARIA é não usar ARIA quando existe elemento nativo.",
+      "bad": ["<div class=\"btn\" onclick=\"salvar()\">Salvar</div>"],
+      "good": ["<button type=\"button\" onclick=\"salvar()\">Salvar</button>"]
+    },
+    {
+      "id": "html-lang-title",
+      "title": "Defina idioma e título da página",
+      "category": "semantics",
+      "severity": "high",
+      "wcag": ["3.1.1", "2.4.2"],
+      "summary": "O leitor de tela usa o lang para escolher a voz e a pronúncia. O <title> é a primeira coisa anunciada.",
+      "good": ["<html lang=\"pt-BR\">", "  <head><title>Carrinho – Loja X</title></head>"]
+    },
+    {
+      "id": "html-landmarks-headings",
+      "title": "Estruture com landmarks e hierarquia de títulos",
+      "category": "navigation",
+      "severity": "high",
+      "wcag": ["1.3.1", "2.4.1", "2.4.6"],
+      "summary": "Use <header>, <nav>, <main> (um por página), <aside>, <footer>. Um <h1> por página e títulos sem pular níveis. Adicione link 'Pular para o conteúdo'.",
+      "good": [
+        "<a class=\"skip-link\" href=\"#conteudo\">Pular para o conteúdo</a>",
+        "<header>...</header>",
+        "<nav aria-label=\"Principal\">...</nav>",
+        "<main id=\"conteudo\" tabindex=\"-1\"><h1>Produtos</h1>...</main>"
+      ]
+    },
+    {
+      "id": "html-images-alt",
+      "title": "Texto alternativo com propósito",
+      "category": "images",
+      "severity": "critical",
+      "wcag": ["1.1.1"],
+      "summary": "alt descreve a função ou informação da imagem. Imagens decorativas usam alt=\"\". SVG inline informativo usa role=\"img\" + <title> ou aria-label; SVG decorativo usa aria-hidden=\"true\".",
+      "bad": ["<img src=\"grafico-vendas.png\">", "<img src=\"foto.jpg\" alt=\"foto.jpg\">"],
+      "good": [
+        "<img src=\"grafico-vendas.png\" alt=\"Vendas cresceram 30% de janeiro a março\">",
+        "<img src=\"divisor.svg\" alt=\"\">",
+        "<svg aria-hidden=\"true\" focusable=\"false\">...</svg>"
+      ]
+    },
+    {
+      "id": "html-form-labels",
+      "title": "Todo campo tem <label> associado",
+      "category": "forms",
+      "severity": "critical",
+      "wcag": ["1.3.1", "3.3.2", "4.1.2", "1.3.5"],
+      "summary": "Associe label por for/id. Placeholder não é rótulo. Agrupe radios/checkboxes em <fieldset> com <legend>. Use autocomplete para dados pessoais.",
+      "bad": ["<input type=\"email\" placeholder=\"E-mail\">"],
+      "good": [
+        "<label for=\"email\">E-mail</label>",
+        "<input id=\"email\" type=\"email\" autocomplete=\"email\" required>"
+      ]
+    },
+    {
+      "id": "html-form-errors",
+      "title": "Erros associados ao campo e anunciados",
+      "category": "forms",
+      "severity": "high",
+      "wcag": ["3.3.1", "3.3.3", "4.1.3"],
+      "summary": "Marque aria-invalid=\"true\", ligue a mensagem por aria-describedby e não dependa só de borda vermelha. Num envio com vários erros, mostre um resumo e mova o foco para ele.",
+      "good": [
+        "<label for=\"cpf\">CPF</label>",
+        "<input id=\"cpf\" aria-invalid=\"true\" aria-describedby=\"cpf-erro\">",
+        "<p id=\"cpf-erro\">CPF inválido. Use 11 dígitos, ex.: 123.456.789-09</p>"
+      ]
+    },
+    {
+      "id": "html-focus-visible",
+      "title": "Nunca remova o foco sem substituto",
+      "category": "focus",
+      "severity": "high",
+      "wcag": ["2.4.7", "1.4.11", "2.4.11"],
+      "summary": "Use :focus-visible com contraste de 3:1. Com header fixo, use scroll-padding-top para o foco não ficar escondido.",
+      "bad": ["*:focus { outline: none; }"],
+      "good": [
+        ":focus-visible { outline: 3px solid #1a5fb4; outline-offset: 2px; }",
+        "html { scroll-padding-top: 80px; /* altura do header fixo */ }"
+      ]
+    },
+    {
+      "id": "html-no-positive-tabindex",
+      "title": "Evite tabindex positivo",
+      "category": "keyboard",
+      "severity": "medium",
+      "wcag": ["2.4.3"],
+      "summary": "tabindex=\"0\" coloca na ordem natural; tabindex=\"-1\" permite foco via script. Valores positivos bagunçam a ordem de foco.",
+      "bad": ["<input tabindex=\"3\">"],
+      "good": ["<div role=\"dialog\" tabindex=\"-1\">...</div>"]
+    },
+    {
+      "id": "html-zoom-reflow",
+      "title": "Permita zoom e reflow",
+      "category": "text-scaling",
+      "severity": "high",
+      "wcag": ["1.4.4", "1.4.10", "1.4.12"],
+      "summary": "Não use user-scalable=no nem maximum-scale=1. Use unidades relativas (rem) e layouts que funcionem em 320px de largura. Evite alturas fixas em caixas de texto.",
+      "bad": ["<meta name=\"viewport\" content=\"width=device-width, maximum-scale=1, user-scalable=no\">"],
+      "good": ["<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">"]
+    },
+    {
+      "id": "html-reduced-motion",
+      "title": "Respeite prefers-reduced-motion",
+      "category": "motion",
+      "severity": "medium",
+      "wcag": ["2.3.3", "2.2.2"],
+      "summary": "Reduza ou remova animações de movimento quando a pessoa pede. Carrosséis automáticos precisam de botão de pausa.",
+      "good": [
+        "@media (prefers-reduced-motion: reduce) {",
+        "  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }",
+        "}"
+      ]
+    },
+    {
+      "id": "html-live-regions",
+      "title": "Mensagens de status com live region",
+      "category": "dynamic-content",
+      "severity": "medium",
+      "wcag": ["4.1.3"],
+      "summary": "A região live precisa existir no DOM antes de receber o texto. Use role=\"status\" (polite) para sucesso e carregamento; role=\"alert\" só para erros urgentes.",
+      "good": [
+        "<div role=\"status\" id=\"status\"></div>",
+        "<script>document.getElementById('status').textContent = '3 resultados encontrados';</script>"
+      ]
+    },
+    {
+      "id": "html-dialog",
+      "title": "Modais com <dialog> nativo",
+      "category": "focus",
+      "severity": "high",
+      "wcag": ["2.4.3", "2.1.2", "4.1.2"],
+      "summary": "dialog.showModal() já cria o foco preso, o fechamento com Esc e torna o fundo inerte. Rotule com aria-labelledby e devolva o foco a quem abriu.",
+      "good": [
+        "<dialog id=\"confirmar\" aria-labelledby=\"confirmar-titulo\">",
+        "  <h2 id=\"confirmar-titulo\">Excluir item?</h2>",
+        "  <button>Cancelar</button> <button>Excluir</button>",
+        "</dialog>",
+        "<script>abrir.addEventListener('click', () => confirmar.showModal());</script>"
+      ]
+    },
+    {
+      "id": "html-links-vs-buttons",
+      "title": "Link navega, botão executa ação",
+      "category": "semantics",
+      "severity": "medium",
+      "wcag": ["4.1.2", "2.4.4"],
+      "summary": "Use <a href> para mudar de página/rota e <button> para ações. O texto do link precisa fazer sentido fora do contexto. Links que abrem nova aba devem avisar isso.",
+      "bad": ["<a href=\"#\" onclick=\"excluir()\">Excluir</a>", "<a href=\"/plano\">Clique aqui</a>"],
+      "good": ["<button type=\"button\" onclick=\"excluir()\">Excluir</button>", "<a href=\"/plano\">Ver detalhes do plano Premium</a>"]
+    },
+    {
+      "id": "html-tables",
+      "title": "Tabelas de dados com cabeçalhos",
+      "category": "semantics",
+      "severity": "medium",
+      "wcag": ["1.3.1"],
+      "summary": "Use <caption>, <th scope=\"col|row\">. Não use tabela para layout.",
+      "good": [
+        "<table><caption>Pedidos de março</caption>",
+        "  <thead><tr><th scope=\"col\">Pedido</th><th scope=\"col\">Valor</th></tr></thead>",
+        "</table>"
+      ]
+    }
+  ]
+}

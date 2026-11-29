@@ -1,0 +1,256 @@
+{
+  "version": "1.0.0",
+  "notes": "Regras de acessibilidade para apps mobile nativos e híbridos. Combinam WCAG 2.2 (aplicada a mobile via W3C 'Guidance on Applying WCAG 2 to Non-Web ICT'), Apple Human Interface Guidelines e Android/Material accessibility guidelines.",
+  "sources": [
+    { "title": "W3C - Mobile Accessibility at W3C", "url": "https://www.w3.org/WAI/standards-guidelines/mobile/" },
+    { "title": "W3C - Guidance on Applying WCAG 2 to Non-Web ICT (WCAG2ICT)", "url": "https://www.w3.org/TR/wcag2ict-22/" },
+    { "title": "Apple Human Interface Guidelines - Accessibility", "url": "https://developer.apple.com/design/human-interface-guidelines/accessibility" },
+    { "title": "Android Developers - Make apps more accessible", "url": "https://developer.android.com/guide/topics/ui/accessibility" },
+    { "title": "Material Design 3 - Accessibility", "url": "https://m3.material.io/foundations/accessible-design/overview" }
+  ],
+  "rules": [
+    {
+      "id": "mob-touch-target",
+      "title": "Alvos de toque com tamanho mínimo",
+      "category": "touch",
+      "severity": "high",
+      "wcag": ["2.5.8", "2.5.5"],
+      "summary": "Todo elemento tocável precisa de área de toque confortável, mesmo que o ícone visível seja menor.",
+      "guidance": {
+        "general": "WCAG exige no mínimo 24x24 CSS px (AA). Siga o mínimo da plataforma, que é maior, e deixe espaço entre alvos vizinhos.",
+        "ios": "Mínimo de 44x44 pt (HIG). Em SwiftUI use .frame(minWidth: 44, minHeight: 44) e .contentShape(Rectangle()).",
+        "android": "Mínimo de 48x48 dp (Material). Compose já aplica minimumInteractiveComponentSize() nos componentes Material; em Views use minHeight/minWidth ou TouchDelegate."
+      },
+      "testing": "Accessibility Scanner (Android) aponta alvos pequenos; no iOS, Accessibility Inspector > Audit."
+    },
+    {
+      "id": "mob-accessible-name",
+      "title": "Todo controle tem nome acessível",
+      "category": "screen-reader",
+      "severity": "critical",
+      "wcag": ["1.1.1", "4.1.2", "2.5.3"],
+      "summary": "Botões de ícone, imagens informativas e controles customizados precisam de rótulo lido pelo VoiceOver e pelo TalkBack. O rótulo deve conter o texto visível.",
+      "guidance": {
+        "general": "Rotule pela função ('Excluir item'), não pela aparência ('lixeira'). Não inclua o tipo do controle no rótulo ('botão'), o leitor já anuncia.",
+        "ios": "accessibilityLabel (UIKit) / .accessibilityLabel(\"...\") (SwiftUI). Imagens decorativas: isAccessibilityElement = false / Image(decorative:) ou .accessibilityHidden(true).",
+        "android": "contentDescription (Views) / Modifier.semantics { contentDescription = \"...\" } ou parâmetro contentDescription em Icon/Image (Compose). Decorativas: contentDescription = null / importantForAccessibility=\"no\"."
+      },
+      "testing": "Navegue a tela inteira com VoiceOver e TalkBack ligados e confira se cada foco é anunciado com sentido."
+    },
+    {
+      "id": "mob-role-state",
+      "title": "Papel e estado expostos",
+      "category": "screen-reader",
+      "severity": "critical",
+      "wcag": ["4.1.2"],
+      "summary": "Componentes customizados precisam anunciar o que são (botão, switch, aba, título) e seu estado (selecionado, marcado, expandido, desabilitado).",
+      "guidance": {
+        "general": "Prefira componentes nativos da plataforma, que já expõem papel e estado. Só crie componente customizado quando necessário e então declare tudo manualmente.",
+        "ios": "accessibilityTraits (.button, .header, .selected, .notEnabled) / .accessibilityAddTraits(.isButton). Valores: accessibilityValue.",
+        "android": "Compose: Modifier.semantics { role = Role.Switch; stateDescription = \"Ligado\" }, Modifier.toggleable/selectable. Views: AccessibilityDelegateCompat, setStateDescription, ViewCompat.setAccessibilityHeading."
+      }
+    },
+    {
+      "id": "mob-dynamic-type",
+      "title": "Suporte à escala de fonte do sistema",
+      "category": "text-scaling",
+      "severity": "high",
+      "wcag": ["1.4.4", "1.4.10", "1.4.12"],
+      "summary": "O texto deve crescer com a configuração de tamanho de fonte do sistema e o layout deve se adaptar sem cortar ou sobrepor conteúdo.",
+      "guidance": {
+        "general": "Evite alturas fixas em contêineres de texto, permita quebra de linha e rolagem. Teste nas maiores escalas.",
+        "ios": "Use estilos de texto (.font(.body)), UIFont.preferredFont(forTextStyle:) e adjustsFontForContentSizeCategory = true. Teste os tamanhos de acessibilidade (AX1–AX5).",
+        "android": "Use sp para fontes (nunca dp). Teste com 'Tamanho da fonte' em 200% (Android 14+). Evite maxLines sem alternativa para ver o texto completo."
+      }
+    },
+    {
+      "id": "mob-orientation",
+      "title": "Não travar orientação",
+      "category": "layout",
+      "severity": "medium",
+      "wcag": ["1.3.4"],
+      "summary": "O app funciona em retrato e paisagem, a não ser que uma orientação seja essencial (ex.: app de piano, cheque bancário).",
+      "guidance": {
+        "general": "Pessoas com o aparelho fixado em cadeira de rodas podem não conseguir girar o dispositivo.",
+        "ios": "Não restrinja UISupportedInterfaceOrientations sem motivo essencial.",
+        "android": "Evite android:screenOrientation fixo no Manifest; trate mudanças de configuração preservando estado."
+      }
+    },
+    {
+      "id": "mob-gestures-alternative",
+      "title": "Alternativa para gestos complexos",
+      "category": "gestures",
+      "severity": "high",
+      "wcag": ["2.5.1", "2.5.7"],
+      "summary": "Swipe para excluir, pinça para zoom, arrastar para reordenar e gestos com vários dedos precisam de alternativa com toque simples.",
+      "guidance": {
+        "general": "Ofereça botões visíveis ou ações no menu. Com leitor de tela ligado, gestos customizados normalmente não funcionam.",
+        "ios": "Exponha accessibilityCustomActions / .accessibilityAction(named:) para ações de swipe; .accessibilityAdjustableAction para valores incrementais.",
+        "android": "Compose: Modifier.semantics { customActions = listOf(CustomAccessibilityAction(\"Excluir\") { ... }) }. Views: ViewCompat.addAccessibilityAction."
+      }
+    },
+    {
+      "id": "mob-motion-actuation",
+      "title": "Movimento do aparelho não é a única forma de agir",
+      "category": "gestures",
+      "severity": "medium",
+      "wcag": ["2.5.4"],
+      "summary": "Agitar para desfazer ou inclinar para rolar precisam de alternativa na interface e opção de desligar.",
+      "guidance": { "general": "Ofereça botão equivalente e configuração para desabilitar a detecção de movimento." }
+    },
+    {
+      "id": "mob-focus-order",
+      "title": "Ordem de leitura e foco lógica",
+      "category": "focus",
+      "severity": "high",
+      "wcag": ["1.3.2", "2.4.3"],
+      "summary": "O leitor de tela percorre os elementos em ordem que faz sentido. Agrupe elementos relacionados para reduzir a quantidade de paradas.",
+      "guidance": {
+        "general": "Um card com título, preço e botão deve ser lido como unidade coerente. Evite paradas para elementos puramente decorativos.",
+        "ios": "SwiftUI: .accessibilityElement(children: .combine) e .accessibilitySortPriority. UIKit: shouldGroupAccessibilityChildren, accessibilityElements.",
+        "android": "Compose: Modifier.semantics(mergeDescendants = true), isTraversalGroup e traversalIndex. Views: android:screenReaderFocusable, accessibilityTraversalBefore/After."
+      }
+    },
+    {
+      "id": "mob-focus-management",
+      "title": "Gerenciar foco em mudanças de tela",
+      "category": "focus",
+      "severity": "high",
+      "wcag": ["2.4.3", "2.1.2"],
+      "summary": "Ao abrir modal, bottom sheet ou nova tela, o foco do leitor vai para o novo conteúdo; ao fechar, volta para quem abriu. Conteúdo atrás do modal não deve ser alcançável.",
+      "guidance": {
+        "ios": "UIAccessibility.post(notification: .screenChanged, argument: view). Modais: accessibilityViewIsModal = true. SwiftUI: @AccessibilityFocusState.",
+        "android": "Compose: FocusRequester / Modifier.semantics { paneTitle = \"...\" } em diálogos. Views: sendAccessibilityEvent(TYPE_VIEW_FOCUSED), accessibilityPaneTitle."
+      }
+    },
+    {
+      "id": "mob-announcements",
+      "title": "Anunciar mudanças dinâmicas",
+      "category": "dynamic-content",
+      "severity": "medium",
+      "wcag": ["4.1.3"],
+      "summary": "Toasts, snackbars, carregamentos e resultados de ação precisam ser anunciados sem roubar o foco.",
+      "guidance": {
+        "ios": "UIAccessibility.post(notification: .announcement, argument: \"Item salvo\") ou AccessibilityNotification.Announcement (iOS 17+).",
+        "android": "Compose: Modifier.semantics { liveRegion = LiveRegionMode.Polite }. Views: android:accessibilityLiveRegion=\"polite\". Snackbar do Material já é anunciado. Evite announceForAccessibility (descontinuado)."
+      }
+    },
+    {
+      "id": "mob-headings",
+      "title": "Marcar títulos de seção",
+      "category": "navigation",
+      "severity": "medium",
+      "wcag": ["1.3.1", "2.4.6"],
+      "summary": "Títulos marcados como heading permitem navegação rápida pelo rotor (iOS) e pelos controles de leitura (TalkBack).",
+      "guidance": {
+        "ios": ".accessibilityAddTraits(.isHeader) / accessibilityTraits = .header.",
+        "android": "Compose: Modifier.semantics { heading() }. Views: ViewCompat.setAccessibilityHeading(view, true)."
+      }
+    },
+    {
+      "id": "mob-contrast-dark-mode",
+      "title": "Contraste em modo claro, escuro e alto contraste",
+      "category": "color",
+      "severity": "high",
+      "wcag": ["1.4.3", "1.4.11", "1.4.1"],
+      "summary": "Valide contraste (4.5:1 texto, 3:1 ícones e bordas) em todos os temas. Não use cor como único indicador de estado.",
+      "guidance": {
+        "ios": "Use cores semânticas (Color.primary, .secondary, systemBackground). Respeite 'Aumentar contraste' (accessibilityContrast == .high / colorSchemeContrast).",
+        "android": "Use tokens de cor do Material 3 (colorScheme.onSurface etc.). Teste com 'Texto de alto contraste' e 'Inversão de cores'."
+      }
+    },
+    {
+      "id": "mob-reduce-motion",
+      "title": "Respeitar 'Reduzir movimento'",
+      "category": "motion",
+      "severity": "medium",
+      "wcag": ["2.3.3", "2.2.2"],
+      "summary": "Desative ou suavize parallax, zoom e animações grandes quando a pessoa pede menos movimento. Carrosséis automáticos precisam de pausa.",
+      "guidance": {
+        "ios": "@Environment(\\.accessibilityReduceMotion) / UIAccessibility.isReduceMotionEnabled.",
+        "android": "Verifique Settings.Global.ANIMATOR_DURATION_SCALE == 0 ou 'Remover animações'; em Compose leia a escala e use animações curtas ou nenhuma."
+      }
+    },
+    {
+      "id": "mob-forms-input",
+      "title": "Formulários com rótulo, tipo de teclado e autofill",
+      "category": "forms",
+      "severity": "high",
+      "wcag": ["1.3.5", "3.3.2", "3.3.1", "3.3.7"],
+      "summary": "Campos têm rótulo visível persistente (não só placeholder), teclado adequado ao conteúdo, dicas de autofill e erros anunciados.",
+      "guidance": {
+        "ios": "textContentType (.emailAddress, .oneTimeCode, .password), keyboardType. Associe a mensagem de erro ao campo via accessibilityHint/accessibilityValue e anuncie.",
+        "android": "Compose: TextField com label, KeyboardOptions(keyboardType), Modifier.semantics { contentType = ContentType.EmailAddress } (autofill) e isError + supportingText; semantics { error(\"msg\") }. Views: TextInputLayout com setError, android:autofillHints."
+      }
+    },
+    {
+      "id": "mob-authentication",
+      "title": "Login sem teste cognitivo",
+      "category": "forms",
+      "severity": "high",
+      "wcag": ["3.3.8"],
+      "summary": "Permita colar senha e código, use gerenciadores de senha, passkeys e biometria. Preencha OTP automaticamente.",
+      "guidance": {
+        "ios": "textContentType = .password / .newPassword / .oneTimeCode; suporte a Passkeys (ASAuthorization).",
+        "android": "Credential Manager (passkeys e senhas), SMS Retriever / autofill de OTP, não bloqueie colar."
+      }
+    },
+    {
+      "id": "mob-timeouts",
+      "title": "Limites de tempo ajustáveis",
+      "category": "timing",
+      "severity": "medium",
+      "wcag": ["2.2.1"],
+      "summary": "Toasts com ação, sessões e cronômetros devem dar tempo suficiente. Ação importante não deve viver só num snackbar que some.",
+      "guidance": {
+        "android": "Respeite AccessibilityManager.getRecommendedTimeoutMillis para mensagens com ação. Snackbar com ação usa duração Indefinite quando um leitor está ativo.",
+        "ios": "Não feche alertas automaticamente quando o VoiceOver estiver ativo (UIAccessibility.isVoiceOverRunning)."
+      }
+    },
+    {
+      "id": "mob-external-keyboard-switch",
+      "title": "Teclado externo, Switch Control e Acesso por Voz",
+      "category": "keyboard",
+      "severity": "high",
+      "wcag": ["2.1.1", "2.4.7", "2.5.6"],
+      "summary": "Todo fluxo funciona com teclado Bluetooth, Switch Access/Controle Assistivo e controle por voz, com indicador de foco visível.",
+      "guidance": {
+        "ios": "Teste com Full Keyboard Access e Voice Control ('Mostrar nomes'). Elementos customizados precisam ser focáveis.",
+        "android": "Teste com Switch Access e Voice Access. Compose: Modifier.focusable()/clickable já entram na ordem de foco; garanta indicador de foco visível."
+      }
+    },
+    {
+      "id": "mob-media-captions",
+      "title": "Legendas e transcrições em mídia",
+      "category": "media",
+      "severity": "high",
+      "wcag": ["1.2.2", "1.2.5", "1.4.2"],
+      "summary": "Vídeos têm legendas e respeitam as preferências de legenda do sistema. Áudio não toca automaticamente sem controle.",
+      "guidance": {
+        "ios": "AVPlayer respeita as preferências de legenda do sistema (MACaptionAppearance).",
+        "android": "Media3/ExoPlayer: use CaptioningManager para estilo e preferência de legendas."
+      }
+    },
+    {
+      "id": "mob-web-views",
+      "title": "WebViews e conteúdo híbrido",
+      "category": "hybrid",
+      "severity": "medium",
+      "wcag": ["4.1.2", "3.1.1"],
+      "summary": "Conteúdo em WebView segue as regras de web (HTML semântico, lang, ARIA). Não bloqueie zoom no viewport.",
+      "guidance": { "general": "Aplique também as dicas da tecnologia 'html'. Garanta que o foco entra e sai da WebView pelo leitor de tela." }
+    },
+    {
+      "id": "mob-testing",
+      "title": "Rotina de teste com tecnologia assistiva real",
+      "category": "testing",
+      "severity": "medium",
+      "wcag": [],
+      "summary": "Ferramentas automáticas pegam cerca de 30–40% dos problemas. Teste manualmente cada fluxo principal com leitor de tela, escala de fonte máxima e teclado.",
+      "guidance": {
+        "ios": "VoiceOver, Accessibility Inspector, XCUITest com performAccessibilityAudit() (Xcode 15+).",
+        "android": "TalkBack, Accessibility Scanner, Espresso AccessibilityChecks / Compose UI test com semantics matchers."
+      }
+    }
+  ]
+}

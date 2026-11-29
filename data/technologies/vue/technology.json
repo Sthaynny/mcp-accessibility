@@ -1,0 +1,89 @@
+{
+  "id": "vue",
+  "name": "Vue",
+  "platform": "web",
+  "language": "vue",
+  "aliases": ["vuejs", "nuxt", "vue3"],
+  "extends": ["html"],
+  "description": "Dicas para Vue 3 e Nuxt.",
+  "references": [
+    { "title": "Vue - Accessibility", "url": "https://vuejs.org/guide/best-practices/accessibility.html" },
+    { "title": "Nuxt a11y module", "url": "https://nuxt.com/modules/a11y" }
+  ],
+  "tools": [
+    { "name": "eslint-plugin-vuejs-accessibility", "purpose": "Lint de acessibilidade em SFCs", "url": "https://github.com/vue-a11y/eslint-plugin-vuejs-accessibility" },
+    { "name": "@testing-library/vue", "purpose": "Testes por papel e nome", "url": "https://testing-library.com/docs/vue-testing-library/intro" },
+    { "name": "Reka UI / Headless UI Vue", "purpose": "Primitivos acessíveis", "url": "https://reka-ui.com/" }
+  ],
+  "tips": [
+    {
+      "id": "vue-attrs-fallthrough",
+      "title": "Repasse atributos para o elemento interativo",
+      "category": "aria",
+      "severity": "high",
+      "wcag": ["4.1.2"],
+      "summary": "Por padrão, $attrs (incluindo aria-label) cai no elemento raiz. Se a raiz é um wrapper, use inheritAttrs: false e v-bind=\"$attrs\" no <input>/<button>.",
+      "good": [
+        "<script setup>defineOptions({ inheritAttrs: false });</script>",
+        "<template><div class=\"field\"><input v-bind=\"$attrs\" /></div></template>"
+      ]
+    },
+    {
+      "id": "vue-useid",
+      "title": "Use useId() para ligar label, erro e descrição",
+      "category": "forms",
+      "severity": "critical",
+      "wcag": ["1.3.1", "3.3.2", "3.3.1"],
+      "summary": "Vue 3.5+ tem useId(), estável em SSR.",
+      "good": [
+        "<script setup>const id = useId(); defineProps(['label', 'error']);</script>",
+        "<template>",
+        "  <label :for=\"id\">{{ label }}</label>",
+        "  <input :id=\"id\" :aria-invalid=\"!!error\" :aria-describedby=\"error ? `${id}-err` : undefined\" />",
+        "  <p v-if=\"error\" :id=\"`${id}-err`\">{{ error }}</p>",
+        "</template>"
+      ]
+    },
+    {
+      "id": "vue-route-announce",
+      "title": "Anuncie a troca de rota e mova o foco",
+      "category": "navigation",
+      "severity": "high",
+      "wcag": ["2.4.2", "2.4.3"],
+      "summary": "No Vue Router, use afterEach para atualizar document.title (meta.title) e focar o conteúdo principal. No Nuxt, use useHead e o componente <NuxtRouteAnnouncer>.",
+      "good": [
+        "router.afterEach((to) => {",
+        "  document.title = `${to.meta.title} – Minha App`;",
+        "  nextTick(() => document.querySelector('main h1')?.focus());",
+        "});"
+      ]
+    },
+    {
+      "id": "vue-teleport-modal",
+      "title": "Modal com <Teleport> e fundo inerte",
+      "category": "focus",
+      "severity": "high",
+      "wcag": ["2.4.3", "2.1.2", "4.1.2"],
+      "summary": "Teleporte o modal para o body, aplique inert no #app enquanto aberto (ou use <dialog>.showModal()), feche com Esc e devolva o foco.",
+      "good": [
+        "<Teleport to=\"body\">",
+        "  <dialog ref=\"dlg\" aria-labelledby=\"dlg-title\" @close=\"emit('close')\">",
+        "    <h2 id=\"dlg-title\">Confirmar</h2>",
+        "  </dialog>",
+        "</Teleport>"
+      ]
+    },
+    {
+      "id": "vue-transition-reduced-motion",
+      "title": "Transições respeitando reduced motion",
+      "category": "motion",
+      "severity": "medium",
+      "wcag": ["2.3.3"],
+      "summary": "Desligue <Transition> de movimento quando prefers-reduced-motion estiver ativo, por exemplo com usePreferredReducedMotion do VueUse.",
+      "good": [
+        "const motion = usePreferredReducedMotion();",
+        "<Transition :name=\"motion === 'reduce' ? '' : 'slide'\">...</Transition>"
+      ]
+    }
+  ]
+}

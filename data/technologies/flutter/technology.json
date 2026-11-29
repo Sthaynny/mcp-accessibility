@@ -1,0 +1,118 @@
+{
+  "id": "flutter",
+  "name": "Flutter",
+  "platform": "mobile",
+  "language": "dart",
+  "aliases": ["dart"],
+  "description": "Dicas para Flutter (mobile, e também web/desktop). A árvore de acessibilidade é gerada pela árvore de Semantics.",
+  "references": [
+    { "title": "Flutter - Accessibility", "url": "https://docs.flutter.dev/ui/accessibility-and-internationalization/accessibility" },
+    { "title": "Semantics class", "url": "https://api.flutter.dev/flutter/widgets/Semantics-class.html" }
+  ],
+  "tools": [
+    { "name": "Accessibility guideline tests (flutter_test)", "purpose": "meetsGuideline(androidTapTargetGuideline, textContrastGuideline, labeledTapTargetGuideline)", "url": "https://api.flutter.dev/flutter/flutter_test/AccessibilityGuideline-class.html" },
+    { "name": "showSemanticsDebugger", "purpose": "Visualiza a árvore de semântica na tela", "url": "https://api.flutter.dev/flutter/material/MaterialApp/showSemanticsDebugger.html" }
+  ],
+  "tips": [
+    {
+      "id": "flutter-icon-button-tooltip",
+      "title": "IconButton com tooltip ou semanticLabel",
+      "category": "screen-reader",
+      "severity": "critical",
+      "wcag": ["1.1.1", "4.1.2"],
+      "summary": "O tooltip do IconButton vira o rótulo acessível. Icon e Image informativos precisam de semanticLabel.",
+      "bad": ["IconButton(icon: const Icon(Icons.delete), onPressed: onDelete)"],
+      "good": [
+        "IconButton(icon: const Icon(Icons.delete), tooltip: 'Excluir', onPressed: onDelete)",
+        "Image.asset('assets/grafico.png', semanticLabel: 'Vendas cresceram 30% no trimestre')"
+      ]
+    },
+    {
+      "id": "flutter-semantics-custom",
+      "title": "Widgets customizados com Semantics",
+      "category": "screen-reader",
+      "severity": "critical",
+      "wcag": ["4.1.2"],
+      "summary": "GestureDetector não expõe papel. Envolva em Semantics com button/toggled/selected/label, ou prefira InkWell/widgets Material.",
+      "good": [
+        "Semantics(",
+        "  button: true,",
+        "  label: 'Favoritar',",
+        "  toggled: isFav,",
+        "  child: GestureDetector(onTap: toggle, child: const Icon(Icons.star)),",
+        ")"
+      ]
+    },
+    {
+      "id": "flutter-merge-exclude",
+      "title": "MergeSemantics e ExcludeSemantics",
+      "category": "focus",
+      "severity": "high",
+      "wcag": ["1.3.2", "1.1.1"],
+      "summary": "Agrupe textos de um card com MergeSemantics; esconda elementos decorativos com ExcludeSemantics.",
+      "good": [
+        "MergeSemantics(child: ListTile(title: Text(nome), subtitle: Text(preco)))",
+        "ExcludeSemantics(child: Image.asset('assets/decoracao.png'))"
+      ]
+    },
+    {
+      "id": "flutter-text-scale",
+      "title": "Respeite o textScaler",
+      "category": "text-scaling",
+      "severity": "high",
+      "wcag": ["1.4.4"],
+      "summary": "Não force TextScaler.noScaling. Evite SizedBox com altura fixa em volta de texto e teste com escala 2.0.",
+      "bad": ["MediaQuery(data: MediaQuery.of(context).copyWith(textScaler: TextScaler.noScaling), child: app)"],
+      "good": ["// Limite apenas se necessário e garanta layout flexível:", "MediaQuery.withClampedTextScaling(maxScaleFactor: 2.0, child: app)"]
+    },
+    {
+      "id": "flutter-headers",
+      "title": "Marque títulos com Semantics(header: true)",
+      "category": "navigation",
+      "severity": "medium",
+      "wcag": ["1.3.1"],
+      "summary": "Títulos de seção marcados permitem navegação rápida pelo leitor de tela.",
+      "good": ["Semantics(header: true, child: Text('Pedidos', style: Theme.of(context).textTheme.titleLarge))"]
+    },
+    {
+      "id": "flutter-announce",
+      "title": "Anuncie mudanças com SemanticsService ou liveRegion",
+      "category": "dynamic-content",
+      "severity": "medium",
+      "wcag": ["4.1.3"],
+      "summary": "Use Semantics(liveRegion: true) no widget que muda ou SemanticsService.announce para mensagens pontuais.",
+      "good": [
+        "Semantics(liveRegion: true, child: Text(status))",
+        "SemanticsService.announce('Item salvo', TextDirection.ltr);"
+      ]
+    },
+    {
+      "id": "flutter-guideline-tests",
+      "title": "Testes automáticos de guidelines",
+      "category": "testing",
+      "severity": "medium",
+      "wcag": ["2.5.8", "1.4.3", "4.1.2"],
+      "summary": "Rode as guidelines do flutter_test em testes de widget para tamanho de alvo, rótulo e contraste.",
+      "good": [
+        "testWidgets('acessibilidade', (tester) async {",
+        "  final handle = tester.ensureSemantics();",
+        "  await tester.pumpWidget(const MyApp());",
+        "  await expectLater(tester, meetsGuideline(androidTapTargetGuideline));",
+        "  await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));",
+        "  await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));",
+        "  await expectLater(tester, meetsGuideline(textContrastGuideline));",
+        "  handle.dispose();",
+        "});"
+      ]
+    },
+    {
+      "id": "flutter-reduce-motion",
+      "title": "Desative animações quando pedido",
+      "category": "motion",
+      "severity": "medium",
+      "wcag": ["2.3.3"],
+      "summary": "MediaQuery.disableAnimationsOf(context) indica que a pessoa pediu menos movimento.",
+      "good": ["final duration = MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 300);"]
+    }
+  ]
+}

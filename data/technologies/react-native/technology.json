@@ -1,0 +1,134 @@
+{
+  "id": "react-native",
+  "name": "React Native",
+  "platform": "mobile",
+  "language": "tsx",
+  "aliases": ["rn", "expo", "reactnative"],
+  "description": "Dicas para React Native e Expo. As props de acessibilidade mapeiam para VoiceOver (iOS) e TalkBack (Android). As regras globais mobile também se aplicam.",
+  "references": [
+    { "title": "React Native - Accessibility", "url": "https://reactnative.dev/docs/accessibility" },
+    { "title": "React Native AccessibilityInfo", "url": "https://reactnative.dev/docs/accessibilityinfo" }
+  ],
+  "tools": [
+    { "name": "@testing-library/react-native", "purpose": "Queries por role e nome acessível", "url": "https://callstack.github.io/react-native-testing-library/" },
+    { "name": "eslint-plugin-react-native-a11y", "purpose": "Lint de props de acessibilidade", "url": "https://github.com/FormidableLabs/eslint-plugin-react-native-a11y" },
+    { "name": "AMA (Accessible Mobile App)", "purpose": "Componentes e checagens em tempo de desenvolvimento", "url": "https://github.com/FormidableLabs/react-native-ama" }
+  ],
+  "tips": [
+    {
+      "id": "rn-role-label",
+      "title": "Pressable com role, label e state",
+      "category": "screen-reader",
+      "severity": "critical",
+      "wcag": ["4.1.2", "1.1.1", "2.5.3"],
+      "summary": "Todo Pressable/Touchable precisa de accessibilityRole (ou role) e, se não tiver texto, accessibilityLabel. Estados vão em accessibilityState.",
+      "bad": ["<Pressable onPress={toggleFav}><Icon name=\"heart\" /></Pressable>"],
+      "good": [
+        "<Pressable",
+        "  onPress={toggleFav}",
+        "  accessibilityRole=\"button\"",
+        "  accessibilityLabel=\"Favoritar\"",
+        "  accessibilityState={{ selected: isFav }}",
+        "  hitSlop={8}",
+        ">",
+        "  <Icon name=\"heart\" />",
+        "</Pressable>"
+      ]
+    },
+    {
+      "id": "rn-group-elements",
+      "title": "Agrupe conteúdo relacionado com accessible",
+      "category": "focus",
+      "severity": "high",
+      "wcag": ["1.3.2", "2.4.3"],
+      "summary": "accessible={true} numa View faz o leitor tratar os filhos como um único elemento, lendo os textos juntos. Ideal para cards e linhas de lista.",
+      "good": [
+        "<View accessible accessibilityLabel={`${produto.nome}, ${produto.preco}`} accessibilityHint=\"Abre os detalhes\">",
+        "  <Text>{produto.nome}</Text><Text>{produto.preco}</Text>",
+        "</View>"
+      ]
+    },
+    {
+      "id": "rn-hide-decorative",
+      "title": "Esconda elementos decorativos",
+      "category": "images",
+      "severity": "medium",
+      "wcag": ["1.1.1"],
+      "summary": "Use accessibilityElementsHidden (iOS) + importantForAccessibility=\"no-hide-descendants\" (Android), ou aria-hidden nas versões novas.",
+      "good": ["<Image source={bg} aria-hidden accessibilityElementsHidden importantForAccessibility=\"no-hide-descendants\" />"]
+    },
+    {
+      "id": "rn-touch-target",
+      "title": "Alvos de toque de 44pt/48dp",
+      "category": "touch",
+      "severity": "high",
+      "wcag": ["2.5.8"],
+      "summary": "Use minWidth/minHeight de 48 ou hitSlop para ampliar a área sem mudar o visual.",
+      "good": ["<Pressable style={{ minWidth: 48, minHeight: 48, alignItems: 'center', justifyContent: 'center' }} hitSlop={8} />"]
+    },
+    {
+      "id": "rn-font-scaling",
+      "title": "Não desligue allowFontScaling",
+      "category": "text-scaling",
+      "severity": "high",
+      "wcag": ["1.4.4"],
+      "summary": "allowFontScaling={false} ignora a configuração de fonte da pessoa. Se precisar limitar, use maxFontSizeMultiplier (ex.: 2) e garanta que o layout cresce.",
+      "bad": ["<Text allowFontScaling={false}>Total</Text>"],
+      "good": ["<Text maxFontSizeMultiplier={2}>Total</Text>"]
+    },
+    {
+      "id": "rn-announce-status",
+      "title": "Anuncie resultados com AccessibilityInfo",
+      "category": "dynamic-content",
+      "severity": "medium",
+      "wcag": ["4.1.3"],
+      "summary": "Use AccessibilityInfo.announceForAccessibility no iOS; no Android prefira accessibilityLiveRegion=\"polite\" na View que muda.",
+      "good": [
+        "AccessibilityInfo.announceForAccessibility('Item adicionado ao carrinho');",
+        "<Text accessibilityLiveRegion=\"polite\">{status}</Text>"
+      ]
+    },
+    {
+      "id": "rn-custom-actions",
+      "title": "Swipe e gestos com accessibilityActions",
+      "category": "gestures",
+      "severity": "high",
+      "wcag": ["2.5.1", "2.5.7"],
+      "summary": "Ações de swipe (excluir, arquivar) precisam estar disponíveis como ações de acessibilidade e também como botões visíveis.",
+      "good": [
+        "<View",
+        "  accessible",
+        "  accessibilityActions={[{ name: 'delete', label: 'Excluir' }, { name: 'archive', label: 'Arquivar' }]}",
+        "  onAccessibilityAction={(e) => handle(e.nativeEvent.actionName)}",
+        "/>"
+      ]
+    },
+    {
+      "id": "rn-reduce-motion",
+      "title": "Respeite Reduzir movimento",
+      "category": "motion",
+      "severity": "medium",
+      "wcag": ["2.3.3"],
+      "summary": "Consulte AccessibilityInfo.isReduceMotionEnabled() ou useReducedMotion() do Reanimated.",
+      "good": ["const reduceMotion = useReducedMotion(); // react-native-reanimated", "const duration = reduceMotion ? 0 : 300;"]
+    },
+    {
+      "id": "rn-modal-focus",
+      "title": "Modais isolam o conteúdo de trás",
+      "category": "focus",
+      "severity": "high",
+      "wcag": ["2.4.3", "2.1.2"],
+      "summary": "No iOS use accessibilityViewIsModal na View do modal; no Android, importantForAccessibility=\"no-hide-descendants\" no conteúdo de trás. O <Modal> nativo do RN já faz isso.",
+      "good": ["<View accessibilityViewIsModal style={styles.sheet}>...</View>"]
+    },
+    {
+      "id": "rn-headers",
+      "title": "Marque títulos com accessibilityRole=\"header\"",
+      "category": "navigation",
+      "severity": "medium",
+      "wcag": ["1.3.1"],
+      "summary": "Permite pular entre seções pelo rotor (iOS) e pela navegação por títulos (TalkBack).",
+      "good": ["<Text accessibilityRole=\"header\">Pedidos recentes</Text>"]
+    }
+  ]
+}
