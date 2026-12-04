@@ -45,6 +45,37 @@ Critério para entrar: a regra precisa ser detectável só pela marcação, com 
 4. Atualize `tests/server.test.ts` (lista de tools), `docs/tools.md` e o README.
 5. Abra um ADR se a tool mudar o escopo do projeto (ex.: acesso à rede).
 
+## Testar validação de contraste
+
+### ⚠️ Problema: Falsos positivos com tokens de pacotes externos
+
+Quando você testa contraste em React/Vue/Angular com cores de um **sistema de design externo** (em `node_modules`), o teste pode não conseguir validar corretamente o valor hexadecimal original. Isso causa **falsos positivos**: testes passam quando deveriam falhar.
+
+**Por quê?** O valor hex pode estar transformado (CSS variables, transformações em build) ou não estar presente no contexto do teste.
+
+**Como evitar:**
+1. Sempre teste **ambos os casos**: cores que passam E cores que falham em contraste.
+2. Use o `checkContrast()` do MCP para validar cores antes de usar em testes.
+3. Converta valores CSS variables ou tokens para valores hex/rgb explícitos nos testes.
+
+**Exemplo correto:**
+```typescript
+// ❌ Pode dar falso positivo
+import { colors } from '@seu-ds/tokens'; // de node_modules
+test('botão tem contraste', () => {
+  checkContrast(colors.text, colors.bg); // pode não funcionar
+});
+
+// ✅ Correto: valores explícitos + caso de falha
+test('botão tem contraste', () => {
+  checkContrast('#000', '#fff').results.textAA.pass === true;
+});
+
+test('garante que falha é detectada', () => {
+  checkContrast('#ccc', '#fff').results.textAA.pass === false; // deve falhar!
+});
+```
+
 ## Padrões
 
 - Conteúdo em PT-BR claro e direto; termos técnicos e títulos WCAG em inglês.

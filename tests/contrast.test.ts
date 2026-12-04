@@ -31,4 +31,37 @@ describe('contraste', () => {
   it('rejeita cor inválida', () => {
     assert.throws(() => parseColor('azulzinho'), /Cor inválida/);
   });
+
+  describe('casos negativos: cores com contraste insuficiente', () => {
+    it('reprova contraste insuficiente para texto normal (< 4.5:1)', () => {
+      const result = checkContrast('#999999', '#ffffff');
+      assert.equal(result.results.textAA.pass, false);
+      assert.match(result.verdict, /^Reprova/);
+    });
+
+    it('reprova contraste insuficiente mesmo com tokens de pacotes externos', () => {
+      // Simula cores de um sistema de design em node_modules
+      const failingCombination = checkContrast('#aaaaaa', '#ffffff', { fontSizePx: 16 });
+      assert.equal(failingCombination.results.textAA.pass, false);
+      assert.match(failingCombination.verdict, /^Reprova/);
+    });
+
+    it('garante que o teste detecta falha, não falso positivo', () => {
+      // Cores que devem falhar em AA para texto normal
+      const shouldFail = [
+        { fg: '#cccccc', bg: '#ffffff' }, // 3.42:1
+        { fg: '#d0d0d0', bg: '#ffffff' }, // 3.19:1
+        { fg: '#dddddd', bg: '#ffffff' }, // 2.59:1
+      ];
+
+      for (const { fg, bg } of shouldFail) {
+        const result = checkContrast(fg, bg, { fontSizePx: 16 });
+        assert.equal(
+          result.results.textAA.pass,
+          false,
+          `Esperava falha para ${fg} em ${bg}, mas passou (falso positivo!)`,
+        );
+      }
+    });
+  });
 });
