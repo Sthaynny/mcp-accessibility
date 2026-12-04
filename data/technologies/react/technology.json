@@ -125,6 +125,28 @@
         "await user.click(screen.getByRole('button', { name: 'Enviar' }));",
         "expect(await axe(container)).toHaveNoViolations();"
       ]
+    },
+    {
+      "id": "react-contrast-tokens-false-positives",
+      "title": "Teste contraste com valores explícitos; evite falsos positivos com tokens",
+      "category": "testing",
+      "severity": "high",
+      "wcag": ["1.4.3", "1.4.11"],
+      "summary": "Cores de um sistema de design em node_modules podem não ser resolvidas em testes, causando falsos positivos. Sempre teste ambos os casos: cores que devem passar AA e cores com contraste insuficiente.",
+      "bad": [
+        "import { colors } from '@seu-ds/tokens';",
+        "test('botão tem contraste', () => {",
+        "  checkContrast(colors.text, colors.bg); // pode não funcionar",
+        "});"
+      ],
+      "good": [
+        "test('botão tem contraste suficiente', () => {",
+        "  expect(checkContrast('#000', '#fff').results.textAA.pass).toBe(true);",
+        "});",
+        "test('detecta falha de contraste', () => {",
+        "  expect(checkContrast('#ccc', '#fff').results.textAA.pass).toBe(false);",
+        "});"
+      ]
     }
   ]
 }
