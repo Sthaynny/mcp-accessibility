@@ -157,7 +157,7 @@ Pontos de extensão: nova tecnologia (`npm run new:technology`), nova regra de a
 | Auditoria | `tests/html-audit.test.ts` | Casos positivos e negativos de cada regra |
 | Protocolo | `tests/server.test.ts` | Ponta a ponta via `InMemoryTransport`: tools, resources, prompts, erros |
 
-`npm run check` = typecheck + `validate:data` + testes. Roda no CI (`.github/workflows/ci.yml`) em Node 20, 22 e 24. No Node 20 só roda o build, porque o type stripping exige 22.18+.
+`npm run check` = typecheck + `validate:data` + testes. Roda no CI (`.github/workflows/ci.yml`) em Node 20, 22 e 24. No Node 20 roda só um smoke test do servidor compilado, porque o type stripping exige 22.18+.
 
 ## 10. Build, release e distribuição
 
