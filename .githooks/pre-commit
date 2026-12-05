@@ -1,0 +1,3 @@
+#!/bin/sh
+# Bloqueia o commit se typecheck, dados, harness ou testes falharem.
+exec npm run check

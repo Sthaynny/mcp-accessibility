@@ -3,6 +3,7 @@
 Servidor [MCP (Model Context Protocol)](https://modelcontextprotocol.io) que dá a agentes de código (Claude Code, Claude Desktop, Cursor, VS Code Copilot, Windsurf...) conhecimento de **acessibilidade** para construir e revisar interfaces:
 
 - **WCAG 2.2 completa**: os 86 critérios de sucesso com nível, princípio, resumo em PT-BR e link oficial.
+- **ABNT NBR 17225:2025** (web): índice dos 96 requisitos e 50 recomendações, com os critérios WCAG de cada um.
 - **Regras mobile** para iOS e Android: alvos de toque, VoiceOver/TalkBack, Dynamic Type, gestos, foco e movimento.
 - **Guias por tecnologia** com exemplos "evite/prefira": HTML/CSS, React (Next.js), Angular, Vue (Nuxt), React Native (Expo), Flutter, Android (Jetpack Compose) e iOS (SwiftUI).
 - **Verificações**: razão de contraste WCAG e auditoria estática de HTML.
@@ -56,12 +57,13 @@ Mais clientes e opções em [docs/clients.md](docs/clients.md).
 | `get_mobile_guidelines` | Regras mobile por plataforma (iOS/Android) e categoria |
 | `search_wcag` | Busca critérios WCAG por palavra-chave, nível e princípio |
 | `get_wcag_criterion` | Detalhe de um critério (ex.: `1.4.3`) |
+| `get_nbr17225_requirements` | Itens da ABNT NBR 17225 por seção, tipo, critério WCAG ou palavra-chave |
 | `check_color_contrast` | Razão de contraste e aprovação AA/AAA |
 | `audit_html` | Auditoria heurística de HTML: alt, labels, nomes de botão, links, títulos, foco etc. |
 
 ### Resources
 
-`a11y://wcag`, `a11y://wcag/{id}`, `a11y://mobile`, `a11y://technologies/{id}`
+`a11y://wcag`, `a11y://wcag/{id}`, `a11y://nbr17225`, `a11y://mobile`, `a11y://technologies/{id}`
 
 ### Prompts
 
@@ -118,6 +120,7 @@ Comece por [AGENTS.md](AGENTS.md) e [docs/](docs/README.md). O documento técnic
 
 ## Limitações
 
+- O índice da NBR 17225 traz resumos redigidos para este projeto. Não reproduz o texto da norma (© ABNT), não é afiliado à ABNT e não substitui a consulta ao original.
 - `audit_html` é estático: não executa JavaScript, não calcula CSS e não substitui axe-core, Lighthouse ou teste com leitor de tela.
 - Os resumos em PT-BR orientam, mas não substituem o texto normativo da W3C, que vem linkado em cada critério.
 - Conformidade só se comprova com teste manual e com tecnologia assistiva real.

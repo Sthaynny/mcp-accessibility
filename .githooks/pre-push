@@ -1,0 +1,3 @@
+#!/bin/sh
+# Garante que o pacote compila antes de sair da máquina.
+exec npm run build

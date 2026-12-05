@@ -40,6 +40,19 @@ export function registerResources(server: McpServer, repo: DataRepository): void
   );
 
   server.registerResource(
+    'nbr17225',
+    'a11y://nbr17225',
+    {
+      title: `${repo.nbr.standard}: índice de requisitos`,
+      description: 'Itens da norma brasileira para web (JSON), com tipo e critérios WCAG.',
+      mimeType: 'application/json',
+    },
+    async (uri) => ({
+      contents: [{ uri: uri.href, mimeType: 'application/json', text: JSON.stringify(repo.nbr, null, 2) }],
+    }),
+  );
+
+  server.registerResource(
     'mobile-guidelines',
     'a11y://mobile',
     {

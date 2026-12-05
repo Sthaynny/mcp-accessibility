@@ -7,6 +7,9 @@ import {
   type ConformanceLevel,
   type MobileRule,
   MobileFile,
+  NbrFile,
+  type NbrItem,
+  type NbrType,
   type Severity,
   type Technology,
   TechnologyFile,
@@ -64,6 +67,7 @@ export class DataRepository {
   readonly wcag: WcagFile;
   readonly mobileRules: MobileRule[];
   readonly mobileSources: MobileFile['sources'];
+  readonly nbr: NbrFile;
   /** Avisos não fatais de carregamento (ex.: pasta extra inválida). */
   readonly warnings: string[] = [];
 
@@ -81,6 +85,8 @@ export class DataRepository {
     const mobile = readJson(join(dataDir, 'global', 'mobile.json'), MobileFile);
     const mobileById = new Map(mobile.rules.map((r) => [r.id, r]));
     this.mobileSources = [...mobile.sources];
+
+    this.nbr = readJson(join(dataDir, 'global', 'nbr17225.json'), NbrFile);
 
     this.#loadTechnologies(join(dataDir, 'technologies'), true);
 
@@ -133,6 +139,7 @@ export class DataRepository {
       for (const id of ids) if (!this.#criteriaById.has(id)) problems.push(`${owner} referencia critério WCAG inexistente: ${id}`);
     };
     for (const r of this.mobileRules) check(`mobile:${r.id}`, r.wcag);
+    for (const i of this.nbr.items) check(`nbr17225:${i.id}`, i.wcag);
     for (const t of this.#technologies.values()) {
       for (const tip of t.tips) check(`${t.id}:${tip.id}`, tip.wcag);
       for (const ext of t.extends) {
@@ -197,6 +204,34 @@ export class DataRepository {
     }
 
     return q.limit ? list.slice(0, q.limit) : list;
+  }
+
+  // ---------- ABNT NBR 17225 ----------
+
+  /** Aceita o id (`5.9`) ou parte do nome da seção (`formulários`). */
+  findNbrSection(name: string) {
+    const n = normalize(name);
+    return this.nbr.sections.find((s) => s.id === n) ?? this.nbr.sections.find((s) => normalize(s.name).includes(n));
+  }
+
+  getNbrItems(filter: { section?: string; type?: NbrType; wcag?: string; query?: string } = {}): NbrItem[] {
+    let items = this.nbr.items;
+    if (filter.section) {
+      const section = this.findNbrSection(filter.section);
+      items = section ? items.filter((i) => i.id.startsWith(`${section.id}.`)) : [];
+    }
+    if (filter.type) items = items.filter((i) => i.type === filter.type);
+    if (filter.wcag) {
+      const wcag = filter.wcag.trim();
+      items = items.filter((i) => i.wcag.includes(wcag));
+    }
+    if (filter.query?.trim()) {
+      const exact = items.find((i) => i.id === filter.query!.trim());
+      if (exact) return [exact];
+      const tokens = tokenize(filter.query);
+      items = items.filter((i) => scoreText(`${i.title} ${i.summary}`, tokens) > 0);
+    }
+    return items;
   }
 
   // ---------- Mobile ----------

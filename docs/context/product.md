@@ -43,6 +43,7 @@ Um servidor MCP que o agente consulta **enquanto escreve código**, com:
 
 | Data | Decisão | Motivo |
 | --- | --- | --- |
+| 2026-12-05 | Índice da ABNT NBR 17225 na 1.0 | Norma brasileira para web; sem reproduzir o texto |
 | 2026-11-28 | Nome do pacote `mcp-a11y-guide` | `mcp-accessibility` e `a11y-mcp` já existem no npm |
 | 2026-11-28 | Conteúdo em PT-BR, títulos WCAG em inglês | Público inicial brasileiro; títulos oficiais facilitam a busca na W3C |
 | 2026-11-28 | Nível padrão AA | Exigido pela maioria das leis e normas, incluindo a referência do eMAG |

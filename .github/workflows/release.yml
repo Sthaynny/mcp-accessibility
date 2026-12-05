@@ -18,10 +18,20 @@ jobs:
           node-version: 24.x
           registry-url: https://registry.npmjs.org
           cache: npm
+      - name: Tag confere com o package.json
+        run: test "v$(node -p "require('./package.json').version")" = "$GITHUB_REF_NAME"
       - run: npm ci
       - run: npm run check
       - run: npm run build
-      - run: npm publish --provenance --access public
+      # Não falha se a versão já tiver sido publicada manualmente.
+      - name: Publicar no npm
+        run: |
+          pkg=$(node -p "const p = require('./package.json'); p.name + '@' + p.version")
+          if [ -n "$(npm view "$pkg" version 2>/dev/null)" ]; then
+            echo "$pkg já está publicado."
+          else
+            npm publish --provenance --access public
+          fi
         env:
           # Desnecessário com Trusted Publishing configurado no npmjs.com
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

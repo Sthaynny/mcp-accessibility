@@ -13,11 +13,16 @@ jobs:
         node: [22.x, 24.x]
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # histórico para validar as mensagens de commit do PR
       - uses: actions/setup-node@v4
         with:
           node-version: ${{ matrix.node }}
           cache: npm
       - run: npm ci
+      - name: Mensagens de commit
+        if: github.event_name == 'pull_request'
+        run: node scripts/check-commit-msg.ts --range ${{ github.event.pull_request.base.sha }}..${{ github.event.pull_request.head.sha }}
       - run: npm run check
       - run: npm run build
       - run: npm pack --dry-run

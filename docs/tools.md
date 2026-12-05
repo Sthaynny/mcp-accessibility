@@ -55,6 +55,17 @@ A busca ignora acentos e maiúsculas e pontua título (×5), tags (×4) e resumo
 
 `{ id: "1.4.3" }`. Erro com sugestões se não existir.
 
+### `get_nbr17225_requirements`
+
+| Parâmetro | Tipo | Descrição |
+| --- | --- | --- |
+| `section` | string | Número ou nome da seção (`5.9`, `formulários`) |
+| `type` | `requisito\|recomendacao` | Requisitos formam a conformidade regular |
+| `wcag` | string | Itens ligados ao critério (`2.4.7`) |
+| `query` | string | Palavras-chave ou número do item (`5.1.1`) |
+
+Sem parâmetros, lista as seções. Seção inexistente retorna erro com a lista. `get_wcag_criterion` também mostra os itens da NBR ligados ao critério, e o resource `a11y://nbr17225` entrega o índice em JSON.
+
 ### `check_color_contrast`
 
 | Parâmetro | Tipo | Descrição |

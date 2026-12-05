@@ -1,6 +1,6 @@
 # TMD: Technical Master Document
 
-**Projeto:** mcp-a11y-guide · **Versão do documento:** 0.1.0 · **Atualizado em:** 2026-11-28
+**Projeto:** mcp-a11y-guide · **Versão do documento:** 1.0.0 · **Atualizado em:** 2026-12-05
 
 > Documento técnico mestre: reúne num só lugar o que o projeto é, como funciona e como evolui. Para regenerar a partir do estado atual do repositório, use o comando `/tmd` (`.claude/commands/tmd.md`). Os detalhes ficam nos documentos linkados em cada seção.
 
@@ -26,7 +26,7 @@
 
 ## 1. Visão geral
 
-Servidor MCP que dá a agentes de código conhecimento de acessibilidade para construir e revisar interfaces web e mobile. Ele expõe a WCAG 2.2 completa, regras mobile (iOS/Android), guias por tecnologia com exemplos de código e duas verificações: contraste e auditoria estática de HTML.
+Servidor MCP que dá a agentes de código conhecimento de acessibilidade para construir e revisar interfaces web e mobile. Ele expõe a WCAG 2.2 completa, o índice da ABNT NBR 17225, regras mobile (iOS/Android), guias por tecnologia com exemplos de código e duas verificações: contraste e auditoria estática de HTML.
 
 - **Problema:** agentes repetem erros de acessibilidade porque o conhecimento está disperso, em inglês e sem exemplos por stack.
 - **Solução:** uma base consultável durante a geração de código, com tools, resources e prompts.
@@ -38,6 +38,7 @@ Servidor MCP que dá a agentes de código conhecimento de acessibilidade para co
 **Dentro**
 
 - WCAG 2.2: 86 critérios + 4.1.1 (obsoleto), resumos em PT-BR.
+- ABNT NBR 17225:2025: índice de 96 requisitos e 50 recomendações em 16 seções.
 - 20 regras mobile com orientações para iOS e Android.
 - 8 tecnologias: `html`, `react`, `angular`, `vue`, `react-native`, `flutter`, `android-compose`, `ios-swiftui`.
 - Checklist por tecnologia e foco, contraste WCAG e auditoria de HTML.
@@ -62,6 +63,7 @@ Servidor MCP que dá a agentes de código conhecimento de acessibilidade para co
 | RF-07 | Apontar problemas comuns em HTML | `audit_html` |
 | RF-08 | Roteiros de construção e revisão | prompts `build-accessible-component`, `review-accessibility` |
 | RF-09 | Adicionar ou sobrescrever conhecimento sem forkar | `A11Y_MCP_EXTRA_DATA` |
+| RF-10 | Consultar itens da ABNT NBR 17225 | `get_nbr17225_requirements`, `a11y://nbr17225` |
 
 ### Não funcionais
 
@@ -101,18 +103,20 @@ Cliente MCP ──stdio──▶ index.ts ──▶ server.ts ──▶ tools / 
 | `src/config.ts` | Caminhos (`DATA_DIR`), nome e versão do `package.json`, pastas extras |
 | `src/data/schemas.ts` | Schemas zod e tipos de todos os arquivos de dados |
 | `src/data/repository.ts` | Carga, validação, merge, índice, busca e filtros |
-| `src/tools/*.ts` | `wcag`, `mobile`, `technologies`, `checks` |
+| `src/tools/*.ts` | `wcag`, `mobile`, `nbr`, `technologies`, `checks` |
 | `src/resources.ts` | Resources `a11y://` com listagem e autocomplete |
 | `src/prompts/v1/prompts.ts` | Prompts versionados |
 | `src/lib/contrast.ts` | Luminância relativa e razão de contraste WCAG |
 | `src/lib/html-audit.ts` | 16 grupos de regras estáticas |
 | `src/lib/format.ts` | Toda a saída em Markdown |
-| `scripts/` | `validate-data`, `new-technology`, `clean` |
+| `scripts/` | `validate-data`, `check-harness`, `check-commit-msg`, `new-technology`, `clean` |
+| `.githooks/` | `pre-commit`, `commit-msg`, `pre-push` |
 
 ## 6. Modelo de dados
 
 ```
 data/global/wcag.json      princípios, diretrizes, critérios {id, slug, title, level, since, summary, tags, obsolete?}
+data/global/nbr17225.json  {standard, conformance, sections[], items{id, title, type, wcag[], summary}}
 data/global/mobile.json    regras {id, title, category, severity, wcag[], summary, guidance{general,ios,android}, testing?}
 data/technologies/<id>/
   technology.json          {id, name, platform, language, aliases, extends, description, references, tools, tips[]}
@@ -133,9 +137,10 @@ data/technologies/<id>/
 | Tool | `get_mobile_guidelines` | `platform`, `category?`, `query?` |
 | Tool | `search_wcag` | `query?`, `conformance`, `principle?`, `limit` |
 | Tool | `get_wcag_criterion` | `id` |
+| Tool | `get_nbr17225_requirements` | `section?`, `type?`, `wcag?`, `query?` |
 | Tool | `check_color_contrast` | `foreground`, `background`, `fontSizePx?`, `bold` |
 | Tool | `audit_html` | `html` |
-| Resource | `a11y://wcag`, `a11y://wcag/{id}`, `a11y://mobile`, `a11y://technologies/{id}` | - |
+| Resource | `a11y://wcag`, `a11y://wcag/{id}`, `a11y://nbr17225`, `a11y://mobile`, `a11y://technologies/{id}` | - |
 | Prompt | `build-accessible-component`, `review-accessibility` | `technology`, `component` / `code` |
 
 Erros de entrada (tecnologia ou critério inexistente, cor inválida) retornam `isError: true` com sugestões. Referência: [tools.md](tools.md).
@@ -155,15 +160,17 @@ Pontos de extensão: nova tecnologia (`npm run new:technology`), nova regra de a
 | Dados | `tests/data.test.ts` | Contagem WCAG por nível (31/24/31), busca, aliases, `extends`, pastas extras |
 | Contraste | `tests/contrast.test.ts` | Valores de referência (21:1, #767676 = 4.54:1), texto grande, cor inválida |
 | Auditoria | `tests/html-audit.test.ts` | Casos positivos e negativos de cada regra |
+| NBR 17225 | `tests/nbr17225.test.ts` | Contagens, ids únicos, seções |
+| Commit | `tests/commit-msg.test.ts` | Formato aceito e rejeitado |
 | Protocolo | `tests/server.test.ts` | Ponta a ponta via `InMemoryTransport`: tools, resources, prompts, erros |
 
-`npm run check` = typecheck + `validate:data` + testes. Roda no CI (`.github/workflows/ci.yml`) em Node 20, 22 e 24. No Node 20 roda só um smoke test do servidor compilado, porque o type stripping exige 22.18+.
+`npm run check` = typecheck + `validate:data` + `check:harness` + testes. Também roda no hook `pre-commit`. Roda no CI (`.github/workflows/ci.yml`) em Node 20, 22 e 24. No Node 20 roda só um smoke test do servidor compilado, porque o type stripping exige 22.18+.
 
 ## 10. Build, release e distribuição
 
 - `npm run build` → `dist/` (JS + `.d.ts` + sourcemaps). O shebang é preservado para o bin.
 - Pacote: `dist/`, `data/` (sem `_template`), README, LICENSE, CHANGELOG (~70 KB).
-- Release: `npm version` + tag `v*` → `.github/workflows/release.yml` → `npm publish --provenance`.
+- Release: comando `/release`; tag `v*` → `.github/workflows/release.yml` → `npm publish --provenance`.
 - SemVer: remover/renomear tool ou quebrar formato de dados = major. Ver [publishing.md](publishing.md).
 
 ## 11. Segurança e privacidade
@@ -179,6 +186,7 @@ Pontos de extensão: nova tecnologia (`npm run new:technology`), nova regra de a
 | --- | --- | --- |
 | Resumos imprecisos da WCAG | Orientação errada | Link Understanding em todo critério; revisão em PR |
 | Exemplos de código desatualizados | Código que não compila | `references` oficiais por tecnologia; revisão a cada major das libs |
+| Índice da NBR 17225 desatualizado ou impreciso | Citação errada da norma | Link para o texto; aviso nas saídas; revisão a cada edição |
 | Falsa sensação de conformidade | Produto inacessível "aprovado" | Avisos explícitos nas saídas; checklist com verificação manual |
 | Falso positivo no `audit_html` | Ruído para o agente | `warning` para regras incertas; testes negativos |
 | Mudanças no SDK MCP (v2) | Quebra de build | Versão fixada em `^1`; ADR para a migração |
@@ -191,10 +199,12 @@ Pontos de extensão: nova tecnologia (`npm run new:technology`), nova regra de a
 | [0002](adr/0002-conhecimento-em-json-e-markdown.md) | Conhecimento em JSON/Markdown validado por zod |
 | [0003](adr/0003-node-type-stripping.md) | `.ts` direto no Node; `tsc` só para publicar |
 | [0004](adr/0004-auditoria-html-estatica.md) | Auditoria HTML estática, sem axe-core |
+| [0005](adr/0005-indice-nbr-17225.md) | Índice da NBR 17225 sem copiar o texto |
+| [0006](adr/0006-harness-de-agentes.md) | Harness em camadas portáveis |
 
 ## 14. Roadmap
 
-Resumo de [context/roadmap.md](context/roadmap.md): publicar a v0.1; novas tecnologias (Svelte, MAUI, KMP, UIKit, Ionic); padrões APG como dados; contraste com transparência; regras de ARIA inválido; mapeamento eMAG/NBR 17225; versão em inglês; transporte HTTP; MCP Registry.
+Resumo de [context/roadmap.md](context/roadmap.md): publicar a v1.0.0; novas tecnologias (Svelte, MAUI, KMP, UIKit, Ionic); padrões APG como dados; contraste com transparência; regras de ARIA inválido; mapeamento eMAG; versão em inglês; transporte HTTP; MCP Registry.
 
 Perguntas em aberto: [context/open-questions.md](context/open-questions.md).
 

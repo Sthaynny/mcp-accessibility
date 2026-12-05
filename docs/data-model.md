@@ -14,6 +14,10 @@ data/
         └── notes.md          # opcional: complementos em Markdown livre
 ```
 
+## `data/global/nbr17225.json`
+
+Índice da ABNT NBR 17225:2025: `standard`, `title`, `edition`, `published`, `source`, `notes`, `conformance {regular, plena}`, `sections [{id, name}]` e `items [{id, title, type, wcag[], summary}]`, com `type` = `requisito` ou `recomendacao`. Todo `wcag[]` precisa existir em `wcag.json`. Os resumos são redação própria: não copie o texto da norma (© ABNT). Pastas extras não sobrescrevem este arquivo.
+
 ## `global/wcag.json`
 
 ```jsonc

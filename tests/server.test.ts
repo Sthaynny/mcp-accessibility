@@ -32,6 +32,7 @@ describe('servidor MCP', () => {
       'check_color_contrast',
       'get_accessibility_checklist',
       'get_mobile_guidelines',
+      'get_nbr17225_requirements',
       'get_technology_guide',
       'get_wcag_criterion',
       'list_technologies',
@@ -71,6 +72,17 @@ describe('servidor MCP', () => {
     const { text } = await call('get_mobile_guidelines', { platform: 'ios', category: 'touch' });
     assert.match(text, /44x44 pt/);
     assert.doesNotMatch(text, /\*\*Android:\*\*/);
+  });
+
+  it('get_nbr17225_requirements', async () => {
+    const section = await call('get_nbr17225_requirements', { section: 'formulários', type: 'requisito' });
+    assert.match(section.text, /NBR 5\.9\.1 Rótulo de campo/);
+    assert.doesNotMatch(section.text, /NBR 5\.9\.11 /); // recomendação fica de fora
+    const byWcag = await call('get_nbr17225_requirements', { wcag: '2.4.7' });
+    assert.match(byWcag.text, /NBR 5\.1\.1 /);
+    assert.match((await call('get_nbr17225_requirements')).text, /5\.16 Tempo/);
+    assert.equal((await call('get_nbr17225_requirements', { section: 'xyz' })).isError, true);
+    assert.match((await call('get_wcag_criterion', { id: '2.4.7' })).text, /NBR 5\.1\.1/);
   });
 
   it('check_color_contrast e audit_html', async () => {

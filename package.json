@@ -1,7 +1,7 @@
 {
   "name": "mcp-a11y-guide",
-  "version": "0.1.0",
-  "description": "MCP server de acessibilidade: WCAG 2.2, regras mobile e guias por tecnologia (React, Angular, Vue, React Native, Flutter, Compose, SwiftUI) para agentes de código construírem interfaces acessíveis.",
+  "version": "1.0.0",
+  "description": "MCP server de acessibilidade: WCAG 2.2, ABNT NBR 17225, regras mobile e guias por tecnologia (React, Angular, Vue, React Native, Flutter, Compose, SwiftUI) para agentes de código construírem interfaces acessíveis.",
   "type": "module",
   "bin": {
     "mcp-a11y-guide": "dist/index.js"
@@ -32,7 +32,9 @@
     "validate:data": "node scripts/validate-data.ts",
     "new:technology": "node scripts/new-technology.ts",
     "inspect": "npx @modelcontextprotocol/inspector node src/index.ts",
-    "check": "npm run typecheck && npm run validate:data && npm test",
+    "check:harness": "node scripts/check-harness.ts",
+    "prepare": "node -e \"if(require('fs').existsSync('.git'))require('child_process').execSync('git config core.hooksPath .githooks')\"",
+    "check": "npm run typecheck && npm run validate:data && npm run check:harness && npm test",
     "prepublishOnly": "npm run check && npm run build"
   },
   "keywords": [
@@ -42,6 +44,8 @@
     "a11y",
     "acessibilidade",
     "wcag",
+    "abnt",
+    "nbr17225",
     "wcag22",
     "aria",
     "mobile-accessibility",
@@ -53,22 +57,21 @@
     "claude",
     "ai-agent"
   ],
-  "author": "",
+  "author": "sthaynny (https://github.com/Sthaynny)",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/<seu-usuario>/mcp-accessibility.git"
+    "url": "git+https://github.com/Sthaynny/mcp-accessibility.git"
   },
   "bugs": {
-    "url": "https://github.com/<seu-usuario>/mcp-accessibility/issues"
+    "url": "https://github.com/Sthaynny/mcp-accessibility/issues"
   },
-  "homepage": "https://github.com/<seu-usuario>/mcp-accessibility#readme",
+  "homepage": "https://github.com/Sthaynny/mcp-accessibility#readme",
   "engines": {
     "node": ">=20"
   },
   "publishConfig": {
-    "access": "public",
-    "provenance": true
+    "access": "public"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",

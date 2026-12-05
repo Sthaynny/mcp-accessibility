@@ -4,7 +4,7 @@ Pré-requisito: Node.js ≥ 22.18 para desenvolver (o código `.ts` roda direto)
 
 ```bash
 npm install
-npm run check   # typecheck + validate:data + testes
+npm run check   # typecheck + validate:data + check:harness + testes
 ```
 
 ## Adicionar uma tecnologia
@@ -49,4 +49,5 @@ Critério para entrar: a regra precisa ser detectável só pela marcação, com 
 
 - Conteúdo em PT-BR claro e direto; termos técnicos e títulos WCAG em inglês.
 - Sem dados pessoais ou segredos em `data/`.
-- Commits no formato [Conventional Commits](https://www.conventionalcommits.org/pt-br/) (`feat:`, `fix:`, `docs:`, `data:`).
+- Commits no formato [Conventional Commits](https://www.conventionalcommits.org/pt-br/) (`feat:`, `fix:`, `docs:`, `data:`), verificados pelo hook `commit-msg`.
+- O `npm install` ativa os hooks de `.githooks/`.

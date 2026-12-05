@@ -1,5 +1,5 @@
 import type { DataRepository, TipWithSource } from '../data/repository.ts';
-import type { MobileRule, Technology, WcagCriterion } from '../data/schemas.ts';
+import type { MobileRule, NbrItem, Technology, WcagCriterion } from '../data/schemas.ts';
 import type { AuditResult } from './html-audit.ts';
 import { codeToString } from './text.ts';
 
@@ -12,6 +12,11 @@ const SEVERITY_LABEL = { critical: 'crítica', high: 'alta', medium: 'média', l
 
 export function criterionLine(repo: DataRepository, c: WcagCriterion): string {
   return `- **${c.id} ${c.title}** (${c.level}${c.obsolete ? ', obsoleto' : ''}): ${c.summary} [Understanding](${repo.criterionUrl(c)})`;
+}
+
+function nbrSection(repo: DataRepository, wcag: string): string[] {
+  const items = repo.getNbrItems({ wcag });
+  return items.length ? ['', `## Na ${repo.nbr.standard}`, '', ...items.map(nbrItemLine)] : [];
 }
 
 export function criterionDetail(repo: DataRepository, c: WcagCriterion): string {
@@ -29,9 +34,32 @@ export function criterionDetail(repo: DataRepository, c: WcagCriterion): string 
     c.summary,
     '',
     c.tags.length ? `Palavras-chave: ${c.tags.join(', ')}` : '',
+    ...nbrSection(repo, c.id),
   ]
     .join('\n')
     .trim();
+}
+
+export function nbrItemLine(item: NbrItem): string {
+  const type = item.type === 'requisito' ? 'Requisito' : 'Recomendação';
+  return `- **NBR ${item.id} ${item.title}** (${type}; WCAG ${item.wcag.join(', ')}): ${item.summary}`;
+}
+
+export function nbrReport(repo: DataRepository, items: NbrItem[]): string {
+  const { standard, conformance, sections, source } = repo.nbr;
+  const body = sections.flatMap((s) => {
+    const own = items.filter((i) => i.id.startsWith(`${s.id}.`));
+    return own.length ? ['', `## ${s.id} ${s.name}`, '', ...own.map(nbrItemLine)] : [];
+  });
+  return [
+    `# ${standard}: ${items.length} item(ns)`,
+    '',
+    `- **Conformidade regular:** ${conformance.regular}`,
+    `- **Conformidade plena:** ${conformance.plena}`,
+    ...body,
+    '',
+    `> Resumos redigidos para este projeto; para fins formais, consulte o [texto da norma](${source}).`,
+  ].join('\n');
 }
 
 function codeBlock(code: string | string[] | undefined, lang: string): string | undefined {

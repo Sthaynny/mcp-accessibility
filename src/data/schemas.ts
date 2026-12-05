@@ -82,6 +82,34 @@ export const MobileFile = z.object({
 });
 export type MobileFile = z.infer<typeof MobileFile>;
 
+// ---------- ABNT NBR 17225 ----------
+
+export const nbrTypes = ['requisito', 'recomendacao'] as const;
+export const NbrType = z.enum(nbrTypes);
+export type NbrType = z.infer<typeof NbrType>;
+
+export const NbrItem = z.object({
+  id: z.string().regex(/^5\.\d{1,2}\.\d{1,2}$/, 'Item da NBR no formato 5.1.1'),
+  title: z.string().min(1),
+  type: NbrType,
+  wcag: z.array(wcagId).min(1),
+  summary: z.string().min(1),
+});
+export type NbrItem = z.infer<typeof NbrItem>;
+
+export const NbrFile = z.object({
+  standard: z.string(),
+  title: z.string(),
+  edition: z.string(),
+  published: z.string(),
+  source: z.url(),
+  notes: z.string(),
+  conformance: z.object({ regular: z.string(), plena: z.string() }),
+  sections: z.array(z.object({ id: z.string(), name: z.string() })),
+  items: z.array(NbrItem),
+});
+export type NbrFile = z.infer<typeof NbrFile>;
+
 // ---------- Tecnologias ----------
 
 export const Tip = z.object({

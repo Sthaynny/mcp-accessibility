@@ -22,6 +22,8 @@ try {
   console.log('Dados válidos.');
   console.log(`  WCAG ${repo.wcag.version}: ${repo.wcag.criteria.length} critérios`);
   console.log(`  Regras mobile: ${repo.mobileRules.length}`);
+  const requirements = repo.getNbrItems({ type: 'requisito' }).length;
+  console.log(`  ${repo.nbr.standard}: ${repo.nbr.items.length} itens (${requirements} requisitos)`);
   console.log(`  Tecnologias (${techs.length}):`);
   for (const t of techs) console.log(`    - ${t.id.padEnd(18)} ${String(t.tips.length).padStart(3)} dicas  ${t.notes ? 'notes.md' : ''}`);
 } catch (err) {
