@@ -53,6 +53,7 @@ Siga em ordem para qualquer pedido que altere o repositório.
 | Hook `pre-push` | `npm run build` |
 | CI (`ci.yml`) | check, build, pack, mensagens do PR, smoke test em Node 20 |
 | Release (`release.yml`) | tag = versão, check, build, publish |
+| GitHub Packages (`publish-github.yml`) | publish com escopo (tag ou manual) |
 
 ## Fluxos
 

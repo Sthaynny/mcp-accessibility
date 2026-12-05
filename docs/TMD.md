@@ -171,6 +171,7 @@ Pontos de extensão: nova tecnologia (`npm run new:technology`), nova regra de a
 - `npm run build` → `dist/` (JS + `.d.ts` + sourcemaps). O shebang é preservado para o bin.
 - Pacote: `dist/`, `data/` (sem `_template`), README, LICENSE, CHANGELOG (~70 KB).
 - Release: comando `/release`; tag `v*` → `.github/workflows/release.yml` → `npm publish --provenance`.
+- GitHub Packages: `publish-github.yml` publica `@sthaynny/mcp-a11y-guide` (tag `v*` ou manual).
 - SemVer: remover/renomear tool ou quebrar formato de dados = major. Ver [publishing.md](publishing.md).
 
 ## 11. Segurança e privacidade

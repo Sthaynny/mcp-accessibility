@@ -33,6 +33,23 @@ npx @modelcontextprotocol/inspector npx -y ./mcp-a11y-guide-x.y.z.tgz
 2. `git tag vX.Y.Z && git push origin vX.Y.Z` (a tag precisa bater com o `package.json`).
 3. O workflow roda `npm run check`, `npm run build` e `npm publish --provenance`. Se a versão já estiver no npm, ele não publica de novo.
 
+## GitHub Packages
+
+`.github/workflows/publish-github.yml` publica `@sthaynny/mcp-a11y-guide` quando uma tag `v*` é enviada ou manualmente:
+
+```bash
+gh workflow run publish-github.yml
+```
+
+Usa o `GITHUB_TOKEN` do próprio Actions. O escopo é aplicado só durante o workflow: no npm o nome continua `mcp-a11y-guide`.
+
+Para instalar, o GitHub Packages exige autenticação, mesmo em pacote público. No `~/.npmrc`, com um token pessoal (classic) com `read:packages`:
+
+```
+@sthaynny:registry=https://npm.pkg.github.com
+//npm.pkg.github.com/:_authToken=SEU_TOKEN
+```
+
 ## Versionamento (SemVer)
 
 | Mudança | Versão |

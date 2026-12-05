@@ -4,6 +4,10 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e
 
 ## [Não lançado]
 
+### Adicionado
+
+- Publicação no GitHub Packages como `@sthaynny/mcp-a11y-guide`.
+
 ## [1.0.0] - 2026-12-05
 
 Primeira versão para publicação no npm.
